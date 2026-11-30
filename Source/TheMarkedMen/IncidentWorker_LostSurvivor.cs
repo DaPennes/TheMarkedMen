@@ -225,8 +225,12 @@ namespace TheMarkedMen
         {
             if (pawn == null) return;
 
-            // Clear any faction to make it a true guest
-            pawn.SetFaction(null);
+            // Clear faction ONLY if pawn already has one (e.g., was a colonist)
+            // Generated pawns with null faction are already "guest-like" - no need to change
+            if (pawn.Faction != null)
+            {
+                pawn.SetFaction(null);
+            }
 
             // Set guest status - pawn is now a guest of the specified faction
             if (pawn.guest != null)
