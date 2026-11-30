@@ -323,6 +323,7 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
         <statFactors>
           <MoveSpeed>1.12</MoveSpeed>
           <MeleeCooldownFactor>0.60</MeleeCooldownFactor>
@@ -335,7 +336,7 @@
           <ShootingAccuracyPawn>4</ShootingAccuracyPawn>
           <MeleeHitChance>5</MeleeHitChance>
           <MeleeDodgeChance>4</MeleeDodgeChance>
-          <PainShockThreshold>0.50</PainShockThreshold>
+          <PainShockThreshold>0.65</PainShockThreshold>
         </statOffsets>
       </li>
     </stages>
@@ -353,6 +354,7 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
         <statFactors>
           <MoveSpeed>1.15</MoveSpeed>
           <MeleeCooldownFactor>0.45</MeleeCooldownFactor>
@@ -567,7 +569,7 @@
     </stages>
   </HediffDef>
 
-  <!-- Rally buff: The Alpha or Warlord's presence pushes nearby infected to fight harder -->
+    <!-- Rally buff: The Alpha or Warlord's presence pushes nearby infected to fight harder -->
   <HediffDef>
     <defName>CA_RallyBuff</defName>
     <label>rally buff</label>

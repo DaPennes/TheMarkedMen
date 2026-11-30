@@ -189,11 +189,11 @@ namespace TheMarkedMen
 
         private Pawn TryGenerateSurvivor(Map map)
         {
+            Faction crossed = CrossedUtility.Component?.EnsureCrossedFaction();
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                // Generate as a colonist first - this ensures proper pawn initialization.
-                // The faction will be cleared after spawn to make it a guest.
-                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+                // Generate as crossed faction first, then convert to guest
+                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, crossed);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
                 if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) continue;

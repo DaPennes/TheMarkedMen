@@ -155,6 +155,13 @@ namespace TheMarkedMen
                 return;
             }
 
+            // Skip guest pawns with dormant mark (lost survivors) -- they handle exit on Reject
+            if (__instance.guest != null && __instance.guest.GuestStatus == GuestStatus.Guest &&
+                __instance.health?.hediffSet?.HasHediff(CADefOf.CA_DormantMark) == true)
+            {
+                return;
+            }
+
             CrossedUtility.EnsureFearlessCrossedState(__instance);
             CrossedTacticalAI.TryIssueTacticalJob(__instance);
 
@@ -609,7 +616,11 @@ namespace TheMarkedMen
             }
 
             lastRaidCountdownTick = currentTick;
-            RaidTimerUIOverlay.Draw(ref __0);
+            TheMarkedMenGameComponent component = CrossedUtility.Component;
+            if (component != null && component.TryGetRaidCountdownForHud(out _))
+            {
+                RaidTimerUIOverlay.Draw(ref __0);
+            }
         }
     }
 
