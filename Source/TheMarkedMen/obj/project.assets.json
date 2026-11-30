@@ -543,7 +543,7 @@
     "C:\\Program Files (x86)\\Microsoft Visual Studio\\Shared\\NuGetPackages": {}
   },
   "project": {
-    "version": "1.0.0",
+    "version": "0.51.0",
     "restore": {
       "projectUniqueName": "C:\\Program Files (x86)\\Steam\\steamapps\\common\\RimWorld\\Mods\\The Marked Men\\Source\\TheMarkedMen\\TheMarkedMen.csproj",
       "projectName": "TheMarkedMen",

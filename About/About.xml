@@ -3,6 +3,7 @@
   <name>The Marked Men</name>
   <author>Dapennes</author>
   <packageId>Dapennes.themarkedmen</packageId>
+  <version>0.51</version>
   <supportedVersions>
     <li>1.6</li>
     <li>1.7</li>
