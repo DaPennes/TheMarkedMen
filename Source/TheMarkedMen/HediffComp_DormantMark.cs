@@ -210,9 +210,9 @@ namespace TheMarkedMen
 
             if (map != null)
             {
-                string letterLabel = "CA_LostSurvivor_Betrayal_Label".Translate();
-                string letterText = "CA_LostSurvivor_Betrayal_Text".Translate(pawn.Named("PAWN")).Resolve();
-                Find.LetterStack.ReceiveLetter(letterLabel, letterText, LetterDefOf.ThreatBig, new LookTargets(pawn));
+                // CA_LostSurvivor_Betrayal_Label / CA_LostSurvivor_Betrayal_Text
+                // suppressed so player is not informed of the dormant mark activation.
+                // Find.LetterStack.ReceiveLetter(letterLabel, letterText, LetterDefOf.ThreatBig, new LookTargets(pawn));
             }
 
             DormantMarkLog.Verbose($"[TheMarkedMen] Dormant Mark activated on {pawn.LabelShort}: {trigger}");
