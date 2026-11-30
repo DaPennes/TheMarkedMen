@@ -8,7 +8,7 @@ namespace TheMarkedMen
     public class IncidentWorker_LostSurvivor : IncidentWorker
     {
         private const int MaxSurvivorPawnRetries = 10;
-        private const int RandomSpawnMaxAttempts = 200;
+        private const int SpawnCellAttempts = 100;
 
         private static TheMarkedMenGameComponent Component => CrossedUtility.Component;
 
@@ -70,23 +70,27 @@ namespace TheMarkedMen
             // Generate as a colonist first - this ensures proper pawn initialization.
             // The pawn will be converted to a guest after spawn.
             Pawn survivor = TryGenerateSurvivor(map);
-            if (survivor == null) return false;
-
-            IntVec3 dropSpot;
-            if (!TryFindValidSpawnCell(map, out dropSpot))
+            if (survivor == null)
             {
+                Log.Warning("[TheMarkedMen] Lost survivor: pawn generation failed");
                 return false;
             }
 
-            // Spawn the pawn on the map. We generate as colonist first to ensure proper
-            // initialization, then convert to guest so player can decide to accept or reject.
+            // Find a valid spawn location
+            IntVec3 dropSpot;
+            if (!TryFindValidSpawnCell(map, out dropSpot))
+            {
+                Log.Warning("[TheMarkedMen] Lost survivor: Could not find valid spawn spot");
+                return false;
+            }
+
+            // Spawn the pawn on the map
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
-            // Abort if the pawn did not actually appear on the map; a letter with no
-            // spawned pawn would only offer a Close button.
+            // Safety check: ensure pawn actually spawned (in case of world generation issues)
             if (!survivor.Spawned)
             {
-                Log.Warning("[TheMarkedMen] Lost survivor did not spawn at " + dropSpot);
+                Log.Warning("[TheMarkedMen] Lost survivor: Spawn failed at " + dropSpot);
                 return false;
             }
 
@@ -103,19 +107,8 @@ namespace TheMarkedMen
 
         private bool TryFindValidSpawnCell(Map map, out IntVec3 result)
         {
-            // Try to find an edge cell first (density 0.5 allows some surrounding invalid cells)
-            if (CellFinder.TryFindRandomEdgeCellWith(
-                (IntVec3 c) => IsValidSpawnCell(map, c),
-                map,
-                0.5f,
-                out IntVec3 edgeResult))
-            {
-                result = edgeResult;
-                return true;
-            }
-
-            // Fallback: try interior cells with max attempts
-            for (int i = 0; i < RandomSpawnMaxAttempts; i++)
+            // Try random interior cells first (up to SpawnCellAttempts)
+            for (int i = 0; i < SpawnCellAttempts; i++)
             {
                 IntVec3 cell = CellFinder.RandomCell(map);
                 if (IsValidSpawnCell(map, cell))
@@ -123,6 +116,17 @@ namespace TheMarkedMen
                     result = cell;
                     return true;
                 }
+            }
+
+            // Fallback: try edge cells with relaxed criteria
+            if (CellFinder.TryFindRandomEdgeCellWith(
+                (IntVec3 c) => IsValidSpawnCell(map, c),
+                map,
+                0.3f,
+                out IntVec3 edgeResult))
+            {
+                result = edgeResult;
+                return true;
             }
 
             result = IntVec3.Invalid;
@@ -171,7 +175,7 @@ namespace TheMarkedMen
                     return false;
                 }
 
-                // Doors are valid spawn locations - a pawn can spawn at a door and walk through it
+                // Doors are valid spawn locations
             }
 
             TerrainDef terrain = cell.GetTerrain(map);
@@ -195,8 +199,6 @@ namespace TheMarkedMen
                 if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) continue;
                 if (pawn.IsQuestLodger()) continue;
                 if (pawn.IsMutant) continue;
-                // Allow infected pawns to pass through - we'll add dormant mark later
-                // if (CrossedUtility.IsInfectedPawn(pawn)) continue;
 
                 return pawn;
             }
@@ -237,8 +239,6 @@ namespace TheMarkedMen
 
         // Attempts to find an eligible neutral or friendly faction from the current game.
         // Returns null if no suitable faction exists (falls back to player guest).
-        // This method scans for factions with non-hostile relations to the player,
-        // excluding the player itself, and returns the first valid candidate.
         public static Faction? GetEligibleFaction()
         {
             Faction player = Faction.OfPlayer;

@@ -1936,8 +1936,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             combinedArmsAssaultsEnabled = true;
             firstMarkedRaidDay = 45;
             raidPointsMultiplier = 1f;
-            minimumRaidPoints = 2000f;
-            maximumRaidPoints = 10000f;
+            minimumRaidPoints = 800f;
+            maximumRaidPoints = 2700f;
             raidEscalationPerRaid = DefaultRaidEscalationPerRaid;
             raidEscalationMaxBonus = DefaultRaidEscalationMaxBonus;
             raidEscalationRandomness = 0.3f;
@@ -2001,6 +2001,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             probeFrequencyMultiplier = 0.8f;
             firstMarkedRaidDay = 60;
             raidPointsMultiplier = 0.7f;
+            minimumRaidPoints = 300f;
+            maximumRaidPoints = 900f;
             raidEscalationPerRaid = 0.08f;
             raidEscalationMaxBonus = 1.5f;
             bloodExposureChance = 0.22f;
@@ -2054,6 +2056,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             hordeFrequencyMultiplier = 0.6f;
             firstMarkedRaidDay = 50;
             raidPointsMultiplier = 0.9f;
+            minimumRaidPoints = 700f;
+            maximumRaidPoints = 3000f;
             raidEscalationPerRaid = 0.1f;
             raidEscalationMaxBonus = 2f;
             reanimationChance = 0.7f;
@@ -2088,6 +2092,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             probeFrequencyMultiplier = 1.5f;
             firstMarkedRaidDay = 30;
             raidPointsMultiplier = 1.25f;
+            minimumRaidPoints = 2000f;
+            maximumRaidPoints = 8000f;
             raidEscalationPerRaid = 0.3f;
             raidEscalationMaxBonus = 8f;
             minimumHordeSize = 5;
@@ -2154,6 +2160,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             probeFrequencyMultiplier = 1.6f;
             firstMarkedRaidDay = 20;
             raidPointsMultiplier = 0.85f;
+            minimumRaidPoints = 1200f;
+            maximumRaidPoints = 6000f;
             minimumHordeSize = 8;
             maximumHordeSize = 30;
             civilianWeightMultiplier = 1.4f;
@@ -3640,9 +3648,6 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
-            float rawThreatScale = Mathf.Max(0.01f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
-            float threatFactor = Mathf.Clamp(rawThreatScale > 10f ? rawThreatScale / 100f : rawThreatScale, 1f, 20f);
-            storytellerPoints *= threatFactor;
             return Mathf.Max(existingPoints, storytellerPoints, minimum);
         }
 
@@ -4224,7 +4229,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             
             
             float threat = Mathf.InverseLerp(600f, 15000f, Mathf.Max(0f, points));
-            float minimum = Mathf.Lerp(8f, 24f, threat);
+            float minimum = Mathf.Lerp(4f, 24f, threat);
             int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minimum)));
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.16f), 1, 8);
             int availableCapacity = Mathf.Max(
