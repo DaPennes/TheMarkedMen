@@ -285,7 +285,7 @@
   <HediffDef>
     <defName>CA_ElitePainResistance</defName>
     <label>elite pain resistance</label>
-    <description>The Marked Virus has fully integrated with this host's nervous system. They feel no pain and are immune to shock from injury, but their mind remains intact.</description>
+    <description>The Marked Virus has fully integrated with this host's nervous system. They feel no pain and are immune to shock from injury. Their mind is intact but twisted — no morality, no restraint, only hunger.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -294,6 +294,9 @@
     <stages>
       <li>
         <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.4</pctAllThoughtNullification>
         <statOffsets>
           <PainShockThreshold>0.75</PainShockThreshold>
         </statOffsets>
@@ -305,7 +308,7 @@
   <HediffDef>
     <defName>CA_WarlordTier</defName>
     <label>warlord tier</label>
-    <description>This Warlord has undergone severe neural and muscular reinforcement. Its tactical instincts are amplified and its body is conditioned for sustained assault.</description>
+    <description>This Warlord has undergone severe neural and muscular reinforcement. Its tactical instincts are amplified and its body is conditioned for sustained assault. No fear. No mercy. Only the hunt.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -313,16 +316,20 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.3</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.08</MoveSpeed>
-          <MeleeCooldownFactor>0.80</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.85</IncomingDamageFactor>
-          <StaggerDurationFactor>0.45</StaggerDurationFactor>
+          <MoveSpeed>1.10</MoveSpeed>
+          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.78</IncomingDamageFactor>
+          <StaggerDurationFactor>0.35</StaggerDurationFactor>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>2</ShootingAccuracyPawn>
-          <MeleeHitChance>2</MeleeHitChance>
-          <MeleeDodgeChance>1</MeleeDodgeChance>
+          <ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+          <MeleeHitChance>3</MeleeHitChance>
+          <MeleeDodgeChance>2</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -332,7 +339,7 @@
   <HediffDef>
     <defName>CA_AlphaTier</defName>
     <label>alpha tier</label>
-    <description>This Alpha's infection has hybridized with its nervous system, granting preternatural reflexes and dense muscle fiber reinforcement. Armor-piercing strikes and near-complete pain suppression.</description>
+    <description>This Alpha's infection has hybridized with its nervous system, granting preternatural reflexes and dense muscle fiber reinforcement. Armor-piercing strikes and near-complete pain suppression. They laugh while they kill.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -340,18 +347,22 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.4</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.10</MoveSpeed>
-          <MeleeCooldownFactor>0.70</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.70</IncomingDamageFactor>
-          <StaggerDurationFactor>0.35</StaggerDurationFactor>
-          <ArmorRating_Sharp>0.20</ArmorRating_Sharp>
-          <ArmorRating_Blunt>0.20</ArmorRating_Blunt>
+          <MoveSpeed>1.12</MoveSpeed>
+          <MeleeCooldownFactor>0.60</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.58</IncomingDamageFactor>
+          <StaggerDurationFactor>0.22</StaggerDurationFactor>
+          <ArmorRating_Sharp>0.30</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.30</ArmorRating_Blunt>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>3</ShootingAccuracyPawn>
-          <MeleeHitChance>4</MeleeHitChance>
-          <MeleeDodgeChance>3</MeleeDodgeChance>
+          <ShootingAccuracyPawn>4</ShootingAccuracyPawn>
+          <MeleeHitChance>5</MeleeHitChance>
+          <MeleeDodgeChance>4</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -361,7 +372,7 @@
   <HediffDef>
     <defName>CA_MarkedTier</defName>
     <label>marked tier</label>
-    <description>The Marked Virus has achieved complete saturation. The host is no longer organic — it is a living weapon of apex lethality. Cellular regeneration and subdermal armor make it nearly impossible to put down.</description>
+    <description>The Marked Virus has achieved complete saturation. The host is no longer organic — it is a living weapon of apex lethality. Cellular regeneration and subdermal armor make it nearly impossible to put down. They don't feel pain. They don't feel anything but the urge to kill.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -369,18 +380,22 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.5</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.12</MoveSpeed>
-          <MeleeCooldownFactor>0.55</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.55</IncomingDamageFactor>
-          <StaggerDurationFactor>0.25</StaggerDurationFactor>
-          <ArmorRating_Sharp>0.30</ArmorRating_Sharp>
-          <ArmorRating_Blunt>0.30</ArmorRating_Blunt>
+          <MoveSpeed>1.15</MoveSpeed>
+          <MeleeCooldownFactor>0.45</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.40</IncomingDamageFactor>
+          <StaggerDurationFactor>0.18</StaggerDurationFactor>
+          <ArmorRating_Sharp>0.40</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.40</ArmorRating_Blunt>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>4</ShootingAccuracyPawn>
-          <MeleeHitChance>6</MeleeHitChance>
-          <MeleeDodgeChance>4</MeleeDodgeChance>
+          <ShootingAccuracyPawn>6</ShootingAccuracyPawn>
+          <MeleeHitChance>8</MeleeHitChance>
+          <MeleeDodgeChance>6</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -669,7 +684,7 @@
   <HediffDef>
     <defName>CA_CrossedStrength</defName>
     <label>marked strength</label>
-    <description>The Marked Virus enhances the host's physical capabilities beyond normal human limits.</description>
+    <description>The Marked Virus enhances the host's physical capabilities beyond normal human limits. They feel no pain. They don't stop.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>false</isBad>
     <tendable>false</tendable>
@@ -678,14 +693,17 @@
     <stages>
       <li>
         <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.2</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.03</MoveSpeed>
-          <MeleeCooldownFactor>0.95</MeleeCooldownFactor>
-          <StaggerDurationFactor>0.85</StaggerDurationFactor>
+          <MoveSpeed>1.04</MoveSpeed>
+          <MeleeCooldownFactor>0.92</MeleeCooldownFactor>
+          <StaggerDurationFactor>0.75</StaggerDurationFactor>
         </statFactors>
         <statOffsets>
-          <MeleeHitChance>2</MeleeHitChance>
-          <MeleeDodgeChance>1</MeleeDodgeChance>
+          <MeleeHitChance>3</MeleeHitChance>
+          <MeleeDodgeChance>2</MeleeDodgeChance>
           <PainShockThreshold>0.50</PainShockThreshold>
         </statOffsets>
       </li>
@@ -711,7 +729,7 @@
   <HediffDef>
     <defName>CA_MarkedTurned</defName>
     <label>marked turned</label>
-    <description>A pawn transformed by the Marked Virus. They retain fragments of their former abilities and memory. Hostile Marked Men pursue the uninfected; in the playable Marked Men scenario, infected members of the player pack remain under direct control.</description>
+    <description>A pawn transformed by the Marked Virus. They retain fragments of their former abilities and memory, twisted into something brutal and deranged. Hostile Marked Men pursue the uninfected; in the playable Marked Men scenario, infected members of the player pack remain under direct control.</description>
     <hediffClass>HediffWithComps</hediffClass>
     <isBad>true</isBad>
     <tendable>false</tendable>
@@ -720,31 +738,35 @@
     <stages>
       <li>
         <painFactor>0</painFactor>
+        <blocksMentalBreaks>true</blocksMentalBreaks>
+        <blocksInspirations>true</blocksInspirations>
+        <pctAllThoughtNullification>0.6</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.08</MoveSpeed>
-          <MeleeCooldownFactor>0.80</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.85</IncomingDamageFactor>
-          <StaggerDurationFactor>0.45</StaggerDurationFactor>
+          <MoveSpeed>1.10</MoveSpeed>
+          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.80</IncomingDamageFactor>
+          <StaggerDurationFactor>0.40</StaggerDurationFactor>
           <PsychicSensitivity>0.25</PsychicSensitivity>
         </statFactors>
         <statOffsets>
-          <MeleeHitChance>3</MeleeHitChance>
-          <MeleeDodgeChance>2</MeleeDodgeChance>
-          <ShootingAccuracyPawn>1</ShootingAccuracyPawn>
+          <MeleeHitChance>4</MeleeHitChance>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
+          <ShootingAccuracyPawn>2</ShootingAccuracyPawn>
           <PainShockThreshold>0.75</PainShockThreshold>
+          <MentalBreakThreshold>-0.50</MentalBreakThreshold>
         </statOffsets>
       </li>
     </stages>
     <comps>
       <li Class="TheMarkedMen.HediffCompProperties_MarkedTurned">
-        <moveSpeedFactor>1.03</moveSpeedFactor>
-        <meleeAccuracyBonus>0.05</meleeAccuracyBonus>
-        <rangedAccuracyBonus>0.03</rangedAccuracyBonus>
-        <healthRegenPerTick>0.0005</healthRegenPerTick>
+        <moveSpeedFactor>1.05</moveSpeedFactor>
+        <meleeAccuracyBonus>0.1</meleeAccuracyBonus>
+        <rangedAccuracyBonus>0.05</rangedAccuracyBonus>
+        <healthRegenPerTick>0.001</healthRegenPerTick>
         <painFactor>0.0</painFactor>
-        <hungerFactor>0.5</hungerFactor>
-        <fatiguePassPerTick>-0.0005</fatiguePassPerTick>
-        <recreationPassPerTick>0.1</recreationPassPerTick>
+        <hungerFactor>0.0</hungerFactor>
+        <fatiguePassPerTick>-0.001</fatiguePassPerTick>
+        <recreationPassPerTick>0.0</recreationPassPerTick>
       </li>
     </comps>
   </HediffDef>
