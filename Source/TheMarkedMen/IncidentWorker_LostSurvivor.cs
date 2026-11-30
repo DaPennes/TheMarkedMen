@@ -67,6 +67,10 @@ namespace TheMarkedMen
 
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
+            // Find an eligible neutral/friendly faction before spawning.
+            Faction? neutralFaction = GetEligibleFaction();
+
+            // Generate pawn with null faction so it starts as a guest, not colonist.
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
 
@@ -76,9 +80,9 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Spawn the pawn on the map. The pawn is a guest, not a colonist, so it
-            // does not automatically join the colony — the player decides via the
-            // choice letter whether it becomes a colonist or leaves.
+            // Spawn the pawn on the map as a guest, not a colonist, so it
+            // does not automatically join the colony — the player decides
+            // via the choice letter whether it becomes a colonist or leaves.
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
             // Abort if the pawn did not actually appear on the map; a letter with no
@@ -94,7 +98,9 @@ namespace TheMarkedMen
             // Set guest status after spawning so the pawn is a guest from the moment
             // it is observable on the map, and apply the dormant mark here so the
             // Accept option can arm its activation window.
-            SetGuestOfPlayer(survivor);
+            // If an eligible neutral faction was found, register the pawn as a guest
+            // of that faction. Otherwise, fall back to being a guest of the player.
+            SetGuest(survivor, neutralFaction ?? Faction.OfPlayer);
             ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
@@ -184,12 +190,12 @@ namespace TheMarkedMen
             return true;
         }
 
-        private Pawn TryGenerateSurvivor(Map map)
+        private Pawn TryGenerateSurvivor(Map map, Faction? faction = null)
         {
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                // Generate with no faction: the pawn is a guest until the player
-                // accepts, never a colonist before the decision is made.
+                // Generate the pawn without a faction. The pawn is a guest until
+                // the player accepts, never a colonist before the decision is made.
                 Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, null);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
@@ -217,9 +223,9 @@ namespace TheMarkedMen
             pawn.health.AddHediff(dormantMark);
         }
 
-        // Makes the pawn a guest of the player faction instead of a colonist,
+        // Makes the pawn a guest of the specified host faction,
         // so it does not automatically join the colony before the player decides.
-        private static void SetGuestOfPlayer(Pawn pawn)
+        public static void SetGuest(Pawn pawn, Faction hostFaction)
         {
             if (pawn == null)
             {
@@ -228,8 +234,32 @@ namespace TheMarkedMen
             pawn.SetFaction(null);
             if (pawn.guest != null)
             {
-                pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
+                pawn.guest.SetGuestStatus(hostFaction, GuestStatus.Guest);
             }
+        }
+
+        // Attempts to find an eligible neutral or friendly faction from the current game.
+        // Returns null if no suitable faction exists (falls back to player guest).
+        // This method scans for factions with non-hostile relations to the player,
+        // excluding the player itself, and returns the first valid candidate.
+        public static Faction? GetEligibleFaction()
+        {
+            Faction player = Faction.OfPlayer;
+            if (player == null) return null;
+
+            foreach (Faction f in Find.FactionManager.AllFactions)
+            {
+                if (f == null || f == player) continue;
+
+                // Only consider non-hostile factions.
+                FactionRelationKind relation = f.RelationKindWith(player);
+                if (relation == FactionRelationKind.Hostile) continue;
+
+                // This is a valid neutral/friendly faction - return it.
+                return f;
+            }
+
+            return null;
         }
     }
 }

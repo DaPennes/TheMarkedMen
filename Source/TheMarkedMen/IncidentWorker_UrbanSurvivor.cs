@@ -64,6 +64,9 @@ namespace TheMarkedMen
 
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
+            // Find an eligible neutral/friendly faction before spawning.
+            Faction? neutralFaction = IncidentWorker_LostSurvivor.GetEligibleFaction();
+
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
 
@@ -73,9 +76,9 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Spawn the pawn on the map as a neutral guest, not a colonist, so it
-            // does not automatically join the colony — the player decides via the
-            // choice letter whether it becomes a colonist or leaves.
+            // Spawn the pawn on the map as a guest, not a colonist, so it
+            // does not automatically join the colony — the player decides
+            // via the choice letter whether it becomes a colonist or leaves.
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
             if (!survivor.Spawned)
@@ -87,39 +90,15 @@ namespace TheMarkedMen
             // Set guest status after spawning so the pawn is a guest from the moment
             // it is observable on the map, and apply the dormant mark here so the
             // Accept option can arm its activation window.
-            SetGuestOfPlayer(survivor);
+            // If an eligible neutral faction was found, register the pawn as a guest
+            // of that faction. Otherwise, fall back to being a guest of the player.
+            IncidentWorker_LostSurvivor.SetGuest(survivor, neutralFaction ?? Faction.OfPlayer);
             ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
             Find.LetterStack.ReceiveLetter(choiceLetter);
 
             return true;
-        }
-
-        private bool TryFindValidSpawnCell(Map map, out IntVec3 result)
-        {
-            if (CellFinder.TryFindRandomEdgeCellWith(
-                (IntVec3 c) => IsValidSpawnCell(map, c),
-                map,
-                0f,
-                out IntVec3 edgeResult))
-            {
-                result = edgeResult;
-                return true;
-            }
-
-            for (int i = 0; i < 200; i++)
-            {
-                IntVec3 cell = CellFinder.RandomCell(map);
-                if (IsValidSpawnCell(map, cell))
-                {
-                    result = cell;
-                    return true;
-                }
-            }
-
-            result = IntVec3.Invalid;
-            return false;
         }
 
         private static bool IsValidSpawnCell(Map map, IntVec3 cell)
@@ -209,19 +188,30 @@ namespace TheMarkedMen
             pawn.health.AddHediff(dormantMark);
         }
 
-        // Makes the pawn a guest of the player faction instead of a colonist,
-        // so it does not automatically join the colony before the player decides.
-        private static void SetGuestOfPlayer(Pawn pawn)
+        private bool TryFindValidSpawnCell(Map map, out IntVec3 result)
         {
-            if (pawn == null)
+            if (CellFinder.TryFindRandomEdgeCellWith(
+                (IntVec3 c) => IsValidSpawnCell(map, c),
+                map,
+                0f,
+                out IntVec3 edgeResult))
             {
-                return;
+                result = edgeResult;
+                return true;
             }
-            pawn.SetFaction(null);
-            if (pawn.guest != null)
+
+            for (int i = 0; i < 200; i++)
             {
-                pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
+                IntVec3 cell = CellFinder.RandomCell(map);
+                if (IsValidSpawnCell(map, cell))
+                {
+                    result = cell;
+                    return true;
+                }
             }
+
+            result = IntVec3.Invalid;
+            return false;
         }
     }
 }
