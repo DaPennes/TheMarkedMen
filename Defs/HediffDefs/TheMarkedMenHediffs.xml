@@ -281,6 +281,26 @@
     </stages>
   </HediffDef>
 
+  <!-- Elite pain resistance: Consolidated pain immunity for all elite Marked Men (Warlord, Alpha, Marked). Applied alongside role-specific tier hediffs. -->
+  <HediffDef>
+    <defName>CA_ElitePainResistance</defName>
+    <label>elite pain resistance</label>
+    <description>The Marked Virus has fully integrated with this host's nervous system. They feel no pain and are immune to shock from injury, but their mind remains intact.</description>
+    <hediffClass>HediffWithComps</hediffClass>
+    <isBad>false</isBad>
+    <tendable>false</tendable>
+    <maxSeverity>1</maxSeverity>
+    <initialSeverity>1</initialSeverity>
+    <stages>
+      <li>
+        <painFactor>0</painFactor>
+        <statOffsets>
+          <PainShockThreshold>0.75</PainShockThreshold>
+        </statOffsets>
+      </li>
+    </stages>
+  </HediffDef>
+
   <!-- Warlord tier: This Warlord has undergone severe neural and muscular reinforcement. Its tactical instincts are amplified and its body is conditioned for sustained assault -->
   <HediffDef>
     <defName>CA_WarlordTier</defName>
@@ -293,19 +313,16 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
-        <painFactor>0</painFactor>
-        <blocksMentalBreaks>true</blocksMentalBreaks>
         <statFactors>
-          <MoveSpeed>1.10</MoveSpeed>
-          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.78</IncomingDamageFactor>
-          <StaggerDurationFactor>0.35</StaggerDurationFactor>
+          <MoveSpeed>1.08</MoveSpeed>
+          <MeleeCooldownFactor>0.80</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.85</IncomingDamageFactor>
+          <StaggerDurationFactor>0.45</StaggerDurationFactor>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>3</ShootingAccuracyPawn>
-          <MeleeHitChance>3</MeleeHitChance>
-          <MeleeDodgeChance>2</MeleeDodgeChance>
-          <PainShockThreshold>0.35</PainShockThreshold>
+          <ShootingAccuracyPawn>2</ShootingAccuracyPawn>
+          <MeleeHitChance>2</MeleeHitChance>
+          <MeleeDodgeChance>1</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -323,20 +340,18 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
-        <painFactor>0</painFactor>
         <statFactors>
-          <MoveSpeed>1.12</MoveSpeed>
-          <MeleeCooldownFactor>0.60</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.58</IncomingDamageFactor>
-          <StaggerDurationFactor>0.22</StaggerDurationFactor>
-          <ArmorRating_Sharp>0.30</ArmorRating_Sharp>
-          <ArmorRating_Blunt>0.30</ArmorRating_Blunt>
+          <MoveSpeed>1.10</MoveSpeed>
+          <MeleeCooldownFactor>0.70</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.70</IncomingDamageFactor>
+          <StaggerDurationFactor>0.35</StaggerDurationFactor>
+          <ArmorRating_Sharp>0.20</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.20</ArmorRating_Blunt>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>4</ShootingAccuracyPawn>
-          <MeleeHitChance>5</MeleeHitChance>
-          <MeleeDodgeChance>4</MeleeDodgeChance>
-          <PainShockThreshold>0.65</PainShockThreshold>
+          <ShootingAccuracyPawn>3</ShootingAccuracyPawn>
+          <MeleeHitChance>4</MeleeHitChance>
+          <MeleeDodgeChance>3</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -354,20 +369,18 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
-        <painFactor>0</painFactor>
         <statFactors>
-          <MoveSpeed>1.15</MoveSpeed>
-          <MeleeCooldownFactor>0.45</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.40</IncomingDamageFactor>
-          <StaggerDurationFactor>0.18</StaggerDurationFactor>
-          <ArmorRating_Sharp>0.40</ArmorRating_Sharp>
-          <ArmorRating_Blunt>0.40</ArmorRating_Blunt>
+          <MoveSpeed>1.12</MoveSpeed>
+          <MeleeCooldownFactor>0.55</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.55</IncomingDamageFactor>
+          <StaggerDurationFactor>0.25</StaggerDurationFactor>
+          <ArmorRating_Sharp>0.30</ArmorRating_Sharp>
+          <ArmorRating_Blunt>0.30</ArmorRating_Blunt>
         </statFactors>
         <statOffsets>
-          <ShootingAccuracyPawn>6</ShootingAccuracyPawn>
-          <MeleeHitChance>8</MeleeHitChance>
-          <MeleeDodgeChance>6</MeleeDodgeChance>
-          <PainShockThreshold>0.75</PainShockThreshold>
+          <ShootingAccuracyPawn>4</ShootingAccuracyPawn>
+          <MeleeHitChance>6</MeleeHitChance>
+          <MeleeDodgeChance>4</MeleeDodgeChance>
         </statOffsets>
       </li>
     </stages>
@@ -664,15 +677,16 @@
     <initialSeverity>1</initialSeverity>
     <stages>
       <li>
+        <painFactor>0</painFactor>
         <statFactors>
-          <MoveSpeed>1.04</MoveSpeed>
-          <MeleeCooldownFactor>0.92</MeleeCooldownFactor>
-          <StaggerDurationFactor>0.75</StaggerDurationFactor>
+          <MoveSpeed>1.03</MoveSpeed>
+          <MeleeCooldownFactor>0.95</MeleeCooldownFactor>
+          <StaggerDurationFactor>0.85</StaggerDurationFactor>
         </statFactors>
         <statOffsets>
-          <MeleeHitChance>3</MeleeHitChance>
-          <MeleeDodgeChance>2</MeleeDodgeChance>
-          <PainShockThreshold>0.15</PainShockThreshold>
+          <MeleeHitChance>2</MeleeHitChance>
+          <MeleeDodgeChance>1</MeleeDodgeChance>
+          <PainShockThreshold>0.50</PainShockThreshold>
         </statOffsets>
       </li>
     </stages>
@@ -706,35 +720,31 @@
     <stages>
       <li>
         <painFactor>0</painFactor>
-        <blocksMentalBreaks>true</blocksMentalBreaks>
-        <blocksInspirations>true</blocksInspirations>
-        <pctAllThoughtNullification>1</pctAllThoughtNullification>
         <statFactors>
-          <MoveSpeed>1.10</MoveSpeed>
-          <MeleeCooldownFactor>0.75</MeleeCooldownFactor>
-          <IncomingDamageFactor>0.80</IncomingDamageFactor>
-          <StaggerDurationFactor>0.40</StaggerDurationFactor>
+          <MoveSpeed>1.08</MoveSpeed>
+          <MeleeCooldownFactor>0.80</MeleeCooldownFactor>
+          <IncomingDamageFactor>0.85</IncomingDamageFactor>
+          <StaggerDurationFactor>0.45</StaggerDurationFactor>
           <PsychicSensitivity>0.25</PsychicSensitivity>
         </statFactors>
         <statOffsets>
-          <MeleeHitChance>4</MeleeHitChance>
-          <MeleeDodgeChance>3</MeleeDodgeChance>
-          <ShootingAccuracyPawn>2</ShootingAccuracyPawn>
-          <PainShockThreshold>0.35</PainShockThreshold>
-          <MentalBreakThreshold>-0.50</MentalBreakThreshold>
+          <MeleeHitChance>3</MeleeHitChance>
+          <MeleeDodgeChance>2</MeleeDodgeChance>
+          <ShootingAccuracyPawn>1</ShootingAccuracyPawn>
+          <PainShockThreshold>0.75</PainShockThreshold>
         </statOffsets>
       </li>
     </stages>
     <comps>
       <li Class="TheMarkedMen.HediffCompProperties_MarkedTurned">
-        <moveSpeedFactor>1.05</moveSpeedFactor>
-        <meleeAccuracyBonus>0.1</meleeAccuracyBonus>
-        <rangedAccuracyBonus>0.05</rangedAccuracyBonus>
-        <healthRegenPerTick>0.001</healthRegenPerTick>
+        <moveSpeedFactor>1.03</moveSpeedFactor>
+        <meleeAccuracyBonus>0.05</meleeAccuracyBonus>
+        <rangedAccuracyBonus>0.03</rangedAccuracyBonus>
+        <healthRegenPerTick>0.0005</healthRegenPerTick>
         <painFactor>0.0</painFactor>
-        <hungerFactor>0.0</hungerFactor>
-        <fatiguePassPerTick>-0.001</fatiguePassPerTick>
-        <recreationPassPerTick>0.0</recreationPassPerTick>
+        <hungerFactor>0.5</hungerFactor>
+        <fatiguePassPerTick>-0.0005</fatiguePassPerTick>
+        <recreationPassPerTick>0.1</recreationPassPerTick>
       </li>
     </comps>
   </HediffDef>

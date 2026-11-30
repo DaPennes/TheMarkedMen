@@ -2748,7 +2748,12 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             int currentTick = Find.TickManager?.TicksGame ?? -1;
-            if (!TryGetScheduledRaidTick(currentTick, out int nextTick))
+            if (currentTick < 0)
+            {
+                return false;
+            }
+
+            if (!TheMarkedMenSettings.WarbandsEnabled || CADefOf.CrossedRaid == null)
             {
                 return false;
             }
@@ -2758,18 +2763,20 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 return false;
             }
 
+            // Get the next scheduled raid tick regardless of activeRaid state
+            if (!TryGetNextScheduledRaidTick(currentTick, out int nextTick))
+            {
+                return false;
+            }
+
             ticksUntilRaid = Mathf.Max(0, nextTick - currentTick);
             return true;
         }
 
-        private bool TryGetScheduledRaidTick(int currentTick, out int nextTick)
+        private bool TryGetNextScheduledRaidTick(int currentTick, out int nextTick)
         {
             nextTick = 0;
-            if (ScenPart_MarkedMenPlayerState.IsActive
-                || currentTick < 0
-                || activeRaid
-                || CADefOf.CrossedRaid == null
-                || !TheMarkedMenSettings.WarbandsEnabled)
+            if (ScenPart_MarkedMenPlayerState.IsActive || currentTick < 0)
             {
                 return false;
             }
@@ -2777,7 +2784,15 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             int raidFirstTick = TheMarkedMenSettings.FirstMarkedRaidTick;
             if (!raidScheduleActivated)
             {
-                nextTick = currentTick < raidFirstTick ? raidFirstTick : currentTick;
+                if (currentTick < raidFirstTick)
+                {
+                    nextTick = raidFirstTick;
+                }
+                else
+                {
+                    // Schedule hasn't started yet but we're past first day - treat as first raid
+                    nextTick = currentTick + CalculateAdjustedRaidIntervalTicks(false);
+                }
             }
             else
             {
@@ -2788,12 +2803,18 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 }
             }
 
-            if (nextTick < currentTick)
+            if (nextTick <= currentTick)
             {
-                nextTick = currentTick;
+                // If next raid is in the past or now, schedule the next interval
+                nextTick = currentTick + CalculateAdjustedRaidIntervalTicks(false);
             }
 
             return true;
+        }
+
+        private bool TryGetScheduledRaidTick(int currentTick, out int nextTick)
+        {
+            return TryGetNextScheduledRaidTick(currentTick, out nextTick);
         }
 
         public float EstimateUpcomingRaidPoints(Map map)

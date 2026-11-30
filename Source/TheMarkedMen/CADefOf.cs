@@ -88,6 +88,7 @@ namespace TheMarkedMen
         private static HediffDef warlordTier;
         private static HediffDef alphaTier;
         private static HediffDef markedTier;
+        private static HediffDef elitePainResistance;
         private static IncidentDef lostSurvivor;
         private static ThoughtDef betrayedByColonist;
         private static ThoughtDef betrayedByColonistSocial;
@@ -204,6 +205,7 @@ namespace TheMarkedMen
         public static HediffDef WarlordTier => warlordTier ?? (warlordTier = DefDatabase<HediffDef>.GetNamedSilentFail("CA_WarlordTier"));
         public static HediffDef AlphaTier => alphaTier ?? (alphaTier = DefDatabase<HediffDef>.GetNamedSilentFail("CA_AlphaTier"));
         public static HediffDef MarkedTier => markedTier ?? (markedTier = DefDatabase<HediffDef>.GetNamedSilentFail("CA_MarkedTier"));
+        public static HediffDef ElitePainResistance => elitePainResistance ?? (elitePainResistance = DefDatabase<HediffDef>.GetNamedSilentFail("CA_ElitePainResistance"));
         public static HediffDef MarkedTurned => markedTurned ?? (markedTurned = DefDatabase<HediffDef>.GetNamedSilentFail("CA_MarkedTurned"));
         public static HediffDef TemporaryMarkedAlly => temporaryMarkedAlly ?? (temporaryMarkedAlly = DefDatabase<HediffDef>.GetNamedSilentFail("CA_TemporaryMarkedAlly"));
         public static HediffDef ScoutAdrenaline => scoutAdrenaline ?? (scoutAdrenaline = DefDatabase<HediffDef>.GetNamedSilentFail("CA_ScoutAdrenaline"));

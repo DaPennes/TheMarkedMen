@@ -605,17 +605,8 @@ namespace TheMarkedMen
     [HarmonyPatch(typeof(LetterStack), nameof(LetterStack.LettersOnGUI))]
     public static class Patch_RaidCountdownHud
     {
-        private static int lastRaidCountdownTick = 0;
-
         public static void Prefix(ref float __0)
         {
-            int currentTick = Find.TickManager.TicksGame;
-            if (currentTick - lastRaidCountdownTick < 100)
-            {
-                return;
-            }
-
-            lastRaidCountdownTick = currentTick;
             TheMarkedMenGameComponent component = CrossedUtility.Component;
             if (component != null && component.TryGetRaidCountdownForHud(out _))
             {

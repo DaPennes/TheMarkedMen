@@ -1448,6 +1448,12 @@ namespace TheMarkedMen
 			{
 				pawn.health.AddHediff(tierDef);
 			}
+
+			// Apply consolidated pain resistance for all elite tiers
+			if (CADefOf.ElitePainResistance != null && !pawn.health.hediffSet.HasHediff(CADefOf.ElitePainResistance))
+			{
+				pawn.health.AddHediff(CADefOf.ElitePainResistance);
+			}
 		}
 
 		public static void EnsurePredatorHediffs(Pawn pawn)
