@@ -88,28 +88,15 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Set guest status after spawning so the pawn is a guest from the moment
-            // it is observable on the map.
-            SetGuestOfPlayer(survivor);
+            // The pawn is generated as a colonist of Faction.OfPlayer, so it stays
+            // on the map. The dormant mark is applied after a successful spawn so
+            // a failed spawn cannot leave a non-spawned pawn holding it.
             ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
             Find.LetterStack.ReceiveLetter(choiceLetter);
 
             return true;
-        }
-
-        private static void SetGuestOfPlayer(Pawn pawn)
-        {
-            if (pawn == null)
-            {
-                return;
-            }
-            pawn.SetFaction(null);
-            if (pawn.guest != null)
-            {
-                pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
-            }
         }
 
         private bool TryFindValidSpawnCell(Map map, out IntVec3 result)
@@ -197,7 +184,7 @@ namespace TheMarkedMen
         {
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, null);
+                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
                 if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) continue;
