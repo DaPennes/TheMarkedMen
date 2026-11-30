@@ -64,6 +64,10 @@ namespace TheMarkedMen
                         pawn.jobs?.StopAll(true);
                         pawn.lord = null;
 
+                        // Keep dormant mark (hidden, will trigger later), but remove any other Marked hediffs
+                        RemoveMarkedHediffsExceptDormant(pawn);
+
+                        // Arm the dormancy window now that pawn is a colonist
                         ArmDormantMark(pawn);
                     }
                     Find.LetterStack.RemoveLetter(this);
@@ -71,6 +75,43 @@ namespace TheMarkedMen
                 diaOption.resolveTree = true;
                 return diaOption;
             }
+        }
+
+        // Removes Marked hediffs (CrossedStrength, MarkedTurned, ElitePainResistance, etc.)
+        // but keeps the dormant mark so it can still trigger later
+        private static void RemoveMarkedHediffsExceptDormant(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return;
+
+            // List of hediffs to remove (everything Marked-related except dormant mark)
+            var hediffsToRemove = new List<HediffDef>
+            {
+                CADefOf.CrossedStrength,
+                CADefOf.MarkedTurned,
+                CADefOf.ElitePainResistance,
+                CADefOf.WarlordTier,
+                CADefOf.AlphaTier,
+                CADefOf.MarkedTier,
+                CADefOf.CrossedRampage,
+                CADefOf.TemporaryMarkedAlly,
+                CADefOf.CrossVirus
+            };
+
+            foreach (var hediffDef in hediffsToRemove)
+            {
+                if (hediffDef != null)
+                {
+                    var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(hediffDef);
+                    if (hediff != null)
+                    {
+                        pawn.health.RemoveHediff(hediff);
+                    }
+                }
+            }
+
+            // Remove fearless tag and infected tattoo since not fully turned
+            CrossedUtility.RestoreFleeStateIfRecovered(pawn);
+            CrossedUtility.RemoveCrossedRashVisualsIfNotSuccumbed(pawn);
         }
 
         private DiaOption DiaOptionReject
@@ -82,25 +123,8 @@ namespace TheMarkedMen
                 {
                     if (pawn != null && !pawn.Dead)
                     {
-                        if (pawn.Faction != null)
-                        {
-                            pawn.SetFaction(null);
-                        }
-
-                        pawn.guest?.SetGuestStatus(null);
-                        RemoveDormantMark(pawn);
-                        pawn.mindState?.mentalStateHandler?.Reset();
-                        pawn.jobs?.StopAll(true);
-                        pawn.lord = null;
-
-                        if (pawn.Map != null && pawn.mindState != null)
-                        {
-                            // Vanilla exit mechanism: the pawn walks to the map edge
-                            // when its exit tick arrives instead of being destroyed.
-                            int daysUntilDeparture = Rand.Range(3, 6);
-                            pawn.mindState.exitMapAfterTick = Find.TickManager.TicksGame + daysUntilDeparture * GenDate.TicksPerDay;
-                            pawn.mindState.duty = new PawnDuty(DutyDefOf.ExitMapBest);
-                        }
+                        // Transform into full Crossed pawn instead of just leaving
+                        CrossedUtility.TransformPawn(pawn, suppressNotification: true, infector: null);
                     }
                     Find.LetterStack.RemoveLetter(this);
                 };
