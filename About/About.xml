@@ -17,7 +17,7 @@
   </modDependencies>
   <loadAfter>
     <li>brrainz.harmony</li>
-    </loadAfter>
+  </loadAfter>
   <description>The Marked Men adds a hostile infected faction built around fast outbreaks, escalating raids, random pressure events, corpse transformation, and colony survival pressure.
 
 The Marked Virus spreads through close contact, infected blood exposure, and supported compatibility hooks. Most victims progress quickly into violent infection, while rare survivors can develop immunity. Starter colonists and their descendants receive special lineage resistance, but direct exposure can still very rarely break through.
