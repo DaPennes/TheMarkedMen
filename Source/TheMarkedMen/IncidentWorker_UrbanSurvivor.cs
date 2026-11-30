@@ -131,20 +131,19 @@ namespace TheMarkedMen
             Building building = cell.GetEdifice(map);
             if (building != null)
             {
+                // Don't spawn on player-owned buildings (interior)
                 if (building.Faction == Faction.OfPlayer)
                 {
                     return false;
                 }
 
-                if (building is Building_Door)
-                {
-                    return false;
-                }
-
+                // Trap is not a valid spawn location
                 if (building is Building_Trap)
                 {
                     return false;
                 }
+
+                // Doors are valid spawn locations - a pawn can spawn at a door and walk through it
             }
 
             TerrainDef terrain = cell.GetTerrain(map);

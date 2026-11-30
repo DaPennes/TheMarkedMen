@@ -67,10 +67,8 @@ namespace TheMarkedMen
 
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
-            // Find an eligible neutral/friendly faction before spawning.
-            Faction? neutralFaction = GetEligibleFaction();
-
-            // Generate pawn with null faction so it starts as a guest, not colonist.
+            // Generate pawn with no faction: the pawn is a guest until the player
+            // accepts, never a colonist before the decision is made.
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
 
@@ -95,12 +93,9 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Set guest status after spawning so the pawn is a guest from the moment
-            // it is observable on the map, and apply the dormant mark here so the
-            // Accept option can arm its activation window.
-            // If an eligible neutral faction was found, register the pawn as a guest
-            // of that faction. Otherwise, fall back to being a guest of the player.
-            SetGuest(survivor, neutralFaction ?? Faction.OfPlayer);
+            // Make the pawn a guest of the player faction instead of a colonist,
+            // so it does not automatically join the colony before the player decides.
+            SetGuest(survivor, Faction.OfPlayer);
             ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
@@ -111,16 +106,18 @@ namespace TheMarkedMen
 
         private bool TryFindValidSpawnCell(Map map, out IntVec3 result)
         {
+            // Try to find an edge cell first (density 0.5 allows some surrounding invalid cells)
             if (CellFinder.TryFindRandomEdgeCellWith(
                 (IntVec3 c) => IsValidSpawnCell(map, c),
                 map,
-                0f,
+                0.5f,
                 out IntVec3 edgeResult))
             {
                 result = edgeResult;
                 return true;
             }
 
+            // Fallback: try interior cells with max attempts
             for (int i = 0; i < RandomSpawnMaxAttempts; i++)
             {
                 IntVec3 cell = CellFinder.RandomCell(map);
@@ -165,20 +162,19 @@ namespace TheMarkedMen
             Building building = cell.GetEdifice(map);
             if (building != null)
             {
+                // Don't spawn on player-owned buildings (interior)
                 if (building.Faction == Faction.OfPlayer)
                 {
                     return false;
                 }
 
-                if (building is Building_Door)
-                {
-                    return false;
-                }
-
+                // Trap is not a valid spawn location
                 if (building is Building_Trap)
                 {
                     return false;
                 }
+
+                // Doors are valid spawn locations - a pawn can spawn at a door and walk through it
             }
 
             TerrainDef terrain = cell.GetTerrain(map);
@@ -190,12 +186,13 @@ namespace TheMarkedMen
             return true;
         }
 
-        private Pawn TryGenerateSurvivor(Map map, Faction? faction = null)
+        private Pawn TryGenerateSurvivor(Map map)
         {
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                // Generate the pawn without a faction. The pawn is a guest until
-                // the player accepts, never a colonist before the decision is made.
+                // Generate with no faction: the pawn is a guest until the player
+                // accepts, never a colonist before the decision is made.
+                // Using null faction ensures pawn never joins automatically.
                 Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, null);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
