@@ -67,7 +67,8 @@ namespace TheMarkedMen
 
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
-            // Generate pawn with null faction so it starts as a guest, not colonist.
+            // Generate as a colonist first - this ensures proper pawn initialization.
+            // The pawn will be converted to a guest after spawn.
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
 
@@ -77,23 +78,20 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Spawn the pawn on the map as a guest, not a colonist, so it
-            // does not automatically join the colony — the player decides
-            // via the choice letter whether it becomes a colonist or leaves.
+            // Spawn the pawn on the map. We generate as colonist first to ensure proper
+            // initialization, then convert to guest so player can decide to accept or reject.
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
             // Abort if the pawn did not actually appear on the map; a letter with no
-            // spawned pawn would only offer a Close button. Guest status and the
-            // dormant mark are applied only after a successful spawn so a failed
-            // spawn cannot leave a non-spawned pawn holding them.
+            // spawned pawn would only offer a Close button.
             if (!survivor.Spawned)
             {
                 Log.Warning("[TheMarkedMen] Lost survivor did not spawn at " + dropSpot);
                 return false;
             }
 
-            // Make the pawn a guest of the player faction instead of a colonist,
-            // so it does not automatically join the colony before the player decides.
+            // Convert the pawn to a guest of the player faction.
+            // This must happen AFTER spawn to prevent despawn.
             SetGuest(survivor, Faction.OfPlayer);
             ApplyDormantMark(survivor);
 
@@ -189,16 +187,16 @@ namespace TheMarkedMen
         {
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                // Generate with no faction: the pawn is a guest until the player
-                // accepts, never a colonist before the decision is made.
-                // Using null faction ensures pawn never joins automatically.
-                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, null);
+                // Generate as a colonist first - this ensures proper pawn initialization.
+                // The faction will be cleared after spawn to make it a guest.
+                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
                 if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) continue;
                 if (pawn.IsQuestLodger()) continue;
                 if (pawn.IsMutant) continue;
-                if (CrossedUtility.IsInfectedPawn(pawn)) continue;
+                // Allow infected pawns to pass through - we'll add dormant mark later
+                // if (CrossedUtility.IsInfectedPawn(pawn)) continue;
 
                 return pawn;
             }
@@ -225,14 +223,12 @@ namespace TheMarkedMen
         {
             if (pawn == null) return;
 
-            // Clear faction ONLY if pawn already has one (e.g., was a colonist)
-            // Generated pawns with null faction are already "guest-like" - no need to change
-            if (pawn.Faction != null)
-            {
-                pawn.SetFaction(null);
-            }
+            // Clear faction to make it a true guest (not a colonist)
+            // Must pass recruiter pawn to avoid "same faction" warning
+            pawn.SetFaction(null, pawn);
 
             // Set guest status - pawn is now a guest of the specified faction
+            // This must happen AFTER SetFaction to ensure proper initialization
             if (pawn.guest != null)
             {
                 pawn.guest.SetGuestStatus(hostFaction, GuestStatus.Guest);
