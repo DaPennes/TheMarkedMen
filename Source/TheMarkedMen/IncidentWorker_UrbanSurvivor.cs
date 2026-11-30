@@ -73,9 +73,9 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // The pawn is generated as a colonist of Faction.OfPlayer, so it stays
-            // on the map. The dormant mark is applied after a successful spawn so
-            // a failed spawn cannot leave a non-spawned pawn holding it.
+            // Spawn the pawn on the map as a neutral guest, not a colonist, so it
+            // does not automatically join the colony — the player decides via the
+            // choice letter whether it becomes a colonist or leaves.
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
             if (!survivor.Spawned)
@@ -84,6 +84,10 @@ namespace TheMarkedMen
                 return false;
             }
 
+            // Set guest status after spawning so the pawn is a guest from the moment
+            // it is observable on the map, and apply the dormant mark here so the
+            // Accept option can arm its activation window.
+            SetGuestOfPlayer(survivor);
             ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
@@ -177,7 +181,9 @@ namespace TheMarkedMen
         {
             for (int i = 0; i < MaxSurvivorPawnRetries; i++)
             {
-                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, Faction.OfPlayer);
+                // Generate with no faction: the pawn is a guest until the player
+                // accepts, never a colonist before the decision is made.
+                Pawn pawn = PawnGenerator.GeneratePawn(PawnKindDefOf.Colonist, null);
                 if (pawn == null) continue;
                 if (pawn.Dead) continue;
                 if (pawn.RaceProps == null || !pawn.RaceProps.Humanlike) continue;
@@ -201,6 +207,21 @@ namespace TheMarkedMen
             }
             Hediff dormantMark = HediffMaker.MakeHediff(CADefOf.CA_DormantMark, pawn);
             pawn.health.AddHediff(dormantMark);
+        }
+
+        // Makes the pawn a guest of the player faction instead of a colonist,
+        // so it does not automatically join the colony before the player decides.
+        private static void SetGuestOfPlayer(Pawn pawn)
+        {
+            if (pawn == null)
+            {
+                return;
+            }
+            pawn.SetFaction(null);
+            if (pawn.guest != null)
+            {
+                pawn.guest.SetGuestStatus(Faction.OfPlayer, GuestStatus.Guest);
+            }
         }
     }
 }
