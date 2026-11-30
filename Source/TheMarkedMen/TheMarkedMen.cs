@@ -46,7 +46,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
     public sealed class TheMarkedMenSettings : ModSettings
     {
-        private const int CurrentSettingsVersion = 20;
+        private const int CurrentSettingsVersion = 21;
         public const float InfectionTransmissionChance = 0.45f;
         public const float DefaultMarkedRaidFrequencyMultiplier = 1f;
         public const float MinMarkedRaidFrequencyMultiplier = 0f;
@@ -962,6 +962,18 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     raidVehicleTransportCategoryEnabled = false;
                     raidVehicleTraderCategoryEnabled = false;
                     raidVehicleWorkCategoryEnabled = false;
+                }
+
+                if (loadedSettingsVersion < 21)
+                {
+                    switch (currentPreset)
+                    {
+                        case CasualPresetName: ApplyCasualPreset(); break;
+                        case VanillaLikePresetName: ApplyVanillaLikePreset(); break;
+                        case DefaultPresetName: ApplyDefaultPreset(false); break;
+                        case BrutalPresetName: ApplyBrutalPreset(); break;
+                        case OutbreakPresetName: ApplyOutbreakPreset(); break;
+                    }
                 }
 
                 settingsVersion = CurrentSettingsVersion;
