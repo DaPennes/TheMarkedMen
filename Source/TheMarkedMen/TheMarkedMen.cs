@@ -3634,7 +3634,15 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             float minimum = Mathf.Max(
                 incident == null ? 120f : incident.minThreatPoints,
                 TheMarkedMenMod.Settings?.minimumRaidPoints ?? 120f);
-            float storytellerPoints = map == null ? minimum : StorytellerUtility.DefaultThreatPointsNow(map);
+            if (map == null)
+            {
+                return Mathf.Max(existingPoints, minimum);
+            }
+
+            float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
+            float rawThreatScale = Mathf.Max(0.01f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+            float threatFactor = Mathf.Clamp(rawThreatScale > 10f ? rawThreatScale / 100f : rawThreatScale, 1f, 20f);
+            storytellerPoints *= threatFactor;
             return Mathf.Max(existingPoints, storytellerPoints, minimum);
         }
 
@@ -4108,7 +4116,6 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         
         
         private const int MinRaidCount = 6;
-        private const int MaxRaidCount = 90;
         private const float RaidPointsPerPawn = 90f;
 
         public override float ChanceFactorNow(IIncidentTarget target)
@@ -4218,26 +4225,18 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             
             float threat = Mathf.InverseLerp(600f, 15000f, Mathf.Max(0f, points));
             float minimum = Mathf.Lerp(8f, 24f, threat);
-            int expected = Mathf.Clamp(
-                Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minimum)),
-                MinRaidCount,
-                MaxRaidCount);
+            int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minimum)));
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.16f), 1, 8);
-            int configuredMaximum = Mathf.Clamp(
-                TheMarkedMenMod.Settings?.maxRaidInfantry ?? 60,
-                MinRaidCount,
-                MaxRaidCount);
             int availableCapacity = Mathf.Max(
                 0,
                 CrossedRaidTactics.GetRemainingRaidPawnCapacity(map) - Mathf.Max(0, reservedPawnSlots));
-            configuredMaximum = Mathf.Min(configuredMaximum, availableCapacity);
-            if (configuredMaximum < MinRaidCount)
+            if (availableCapacity < MinRaidCount)
             {
                 return 0;
             }
 
-            int lowerBound = Mathf.Max(MinRaidCount, Mathf.Min(configuredMaximum, expected - variance));
-            int upperBound = Mathf.Min(configuredMaximum, expected + variance);
+            int lowerBound = Mathf.Max(MinRaidCount, Mathf.Min(availableCapacity, expected - variance));
+            int upperBound = Mathf.Min(availableCapacity, expected + variance);
             return Rand.RangeInclusive(
                 lowerBound,
                 Mathf.Max(lowerBound, upperBound));

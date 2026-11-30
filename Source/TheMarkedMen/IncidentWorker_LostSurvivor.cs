@@ -67,8 +67,7 @@ namespace TheMarkedMen
 
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
-            // Generate pawn with no faction: the pawn is a guest until the player
-            // accepts, never a colonist before the decision is made.
+            // Generate pawn with null faction so it starts as a guest, not colonist.
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
 
@@ -224,11 +223,12 @@ namespace TheMarkedMen
         // so it does not automatically join the colony before the player decides.
         public static void SetGuest(Pawn pawn, Faction hostFaction)
         {
-            if (pawn == null)
-            {
-                return;
-            }
+            if (pawn == null) return;
+
+            // Clear any faction to make it a true guest
             pawn.SetFaction(null);
+
+            // Set guest status - pawn is now a guest of the specified faction
             if (pawn.guest != null)
             {
                 pawn.guest.SetGuestStatus(hostFaction, GuestStatus.Guest);
