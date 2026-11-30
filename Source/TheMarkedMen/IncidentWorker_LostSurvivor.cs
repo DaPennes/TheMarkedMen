@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using System.Linq;
 using RimWorld;
 using RimWorld.Planet;
@@ -200,9 +201,49 @@ namespace TheMarkedMen
                 if (pawn.IsQuestLodger()) continue;
                 if (pawn.IsMutant) continue;
 
+                // Clean up any Marked hediffs from generation (CrossedStrength, MarkedTurned, etc.)
+                // Keep only the dormant mark which we'll apply fresh
+                CleanupMarkedHediffsOnSpawn(pawn);
+
                 return pawn;
             }
             return null;
+        }
+
+        // Removes all Marked hediffs that may have been added during pawn generation
+        // Called right after pawn generation, before applying fresh dormant mark
+        private static void CleanupMarkedHediffsOnSpawn(Pawn pawn)
+        {
+            if (pawn?.health?.hediffSet == null) return;
+
+            var hediffsToRemove = new List<HediffDef>
+            {
+                CADefOf.CrossedStrength,
+                CADefOf.MarkedTurned,
+                CADefOf.ElitePainResistance,
+                CADefOf.WarlordTier,
+                CADefOf.AlphaTier,
+                CADefOf.MarkedTier,
+                CADefOf.CrossedRampage,
+                CADefOf.TemporaryMarkedAlly,
+                CADefOf.CrossVirus
+            };
+
+            foreach (var hediffDef in hediffsToRemove)
+            {
+                if (hediffDef != null)
+                {
+                    var hediff = pawn.health.hediffSet.GetFirstHediffOfDef(hediffDef);
+                    if (hediff != null)
+                    {
+                        pawn.health.RemoveHediff(hediff);
+                    }
+                }
+            }
+
+            // Remove fearless tag and infected tattoo visuals
+            CrossedUtility.RestoreFleeStateIfRecovered(pawn);
+            CrossedUtility.RemoveCrossedRashVisualsIfNotSuccumbed(pawn);
         }
 
         private void ApplyDormantMark(Pawn pawn)
