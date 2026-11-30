@@ -367,7 +367,7 @@
           <ShootingAccuracyPawn>6</ShootingAccuracyPawn>
           <MeleeHitChance>8</MeleeHitChance>
           <MeleeDodgeChance>6</MeleeDodgeChance>
-          <PainShockThreshold>0.65</PainShockThreshold>
+          <PainShockThreshold>0.75</PainShockThreshold>
         </statOffsets>
       </li>
     </stages>
