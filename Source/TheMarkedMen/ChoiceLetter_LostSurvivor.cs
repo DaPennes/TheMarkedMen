@@ -65,9 +65,6 @@ namespace TheMarkedMen
                         pawn.lord = null;
 
                         ArmDormantMark(pawn);
-
-                        Messages.Message("TheMarkedMen_MessageLostSurvivorAccepted".Translate(pawn.LabelShort),
-                            pawn, MessageTypeDefOf.PositiveEvent);
                     }
                     Find.LetterStack.RemoveLetter(this);
                 };
@@ -85,9 +82,6 @@ namespace TheMarkedMen
                 {
                     if (pawn != null && !pawn.Dead)
                     {
-                        Messages.Message("TheMarkedMen_MessageLostSurvivorRejected".Translate(pawn.LabelShort),
-                            pawn, MessageTypeDefOf.NeutralEvent);
-
                         if (pawn.Faction != null)
                         {
                             pawn.SetFaction(null);
