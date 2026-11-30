@@ -76,19 +76,22 @@ namespace TheMarkedMen
                 return false;
             }
 
-            // Set guest status before spawning so the pawn is a guest from the moment it appears
-            SetGuestOfPlayer(survivor);
-            ApplyDormantMark(survivor);
-
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
             // Abort if the pawn did not actually appear on the map; a letter with no
-            // spawned pawn would only offer a Close button.
-            if (survivor == null || !survivor.Spawned)
+            // spawned pawn would only offer a Close button. Guest status and the
+            // dormant mark are applied only after a successful spawn so a failed
+            // spawn cannot leave a non-spawned pawn holding them.
+            if (!survivor.Spawned)
             {
                 Log.Warning("[TheMarkedMen] Lost survivor did not spawn at " + dropSpot);
                 return false;
             }
+
+            // Set guest status after spawning so the pawn is a guest from the moment
+            // it is observable on the map.
+            SetGuestOfPlayer(survivor);
+            ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
             Find.LetterStack.ReceiveLetter(choiceLetter);
