@@ -85,6 +85,11 @@ namespace TheMarkedMen
                 return false;
             }
 
+            // Apply the dormant mark BEFORE SpawnSetup runs: the spawn-setup patch skips
+            // dormant carriers so class hediffs are not re-applied while the
+            // pawn still carries the Crossed faction.
+            ApplyDormantMark(survivor);
+
             // Spawn the pawn on the map
             GenSpawn.Spawn(survivor, dropSpot, map, Rot4.Random);
 
@@ -98,7 +103,6 @@ namespace TheMarkedMen
             // Convert the pawn to a guest of the player faction.
             // This must happen AFTER spawn to prevent despawn.
             SetGuest(survivor, Faction.OfPlayer);
-            ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
             Find.LetterStack.ReceiveLetter(choiceLetter);
@@ -280,7 +284,7 @@ namespace TheMarkedMen
 
         // Attempts to find an eligible neutral or friendly faction from the current game.
         // Returns null if no suitable faction exists (falls back to player guest).
-        public static Faction? GetEligibleFaction()
+        public static Faction GetEligibleFaction()
         {
             Faction player = Faction.OfPlayer;
             if (player == null) return null;

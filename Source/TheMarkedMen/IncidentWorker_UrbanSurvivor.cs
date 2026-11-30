@@ -66,7 +66,7 @@ namespace TheMarkedMen
             if (CrossedUtility.Component?.EnsureCrossedFaction() == null) return false;
 
             // Find an eligible neutral/friendly faction before spawning.
-            Faction? neutralFaction = IncidentWorker_LostSurvivor.GetEligibleFaction();
+            Faction neutralFaction = IncidentWorker_LostSurvivor.GetEligibleFaction();
 
             Pawn survivor = TryGenerateSurvivor(map);
             if (survivor == null) return false;
@@ -76,6 +76,11 @@ namespace TheMarkedMen
             {
                 return false;
             }
+
+            // Apply the dormant mark BEFORE SpawnSetup runs: the spawn-setup patch skips
+            // dormant carriers so class hediffs are not re-applied while the
+            // pawn still carries the Crossed faction.
+            ApplyDormantMark(survivor);
 
             // Spawn the pawn on the map as a guest, not a colonist, so it
             // does not automatically join the colony — the player decides
@@ -89,12 +94,10 @@ namespace TheMarkedMen
             }
 
             // Set guest status after spawning so the pawn is a guest from the moment
-            // it is observable on the map, and apply the dormant mark here so the
-            // Accept option can arm its activation window.
+            // it is observable on the map.
             // If an eligible neutral faction was found, register the pawn as a guest
             // of that faction. Otherwise, fall back to being a guest of the player.
             IncidentWorker_LostSurvivor.SetGuest(survivor, neutralFaction ?? Faction.OfPlayer);
-            ApplyDormantMark(survivor);
 
             Letter choiceLetter = ChoiceLetter_LostSurvivor.Create(def.letterLabel, def.letterText, survivor);
             Find.LetterStack.ReceiveLetter(choiceLetter);

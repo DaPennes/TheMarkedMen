@@ -362,6 +362,12 @@ namespace TheMarkedMen
     {
         public static void Postfix(Pawn __instance)
         {
+            // Skip Lost Survivor/Urban Survivor pawns (they have dormant mark, not full infection)
+            if (__instance?.health?.hediffSet?.HasHediff(CADefOf.CA_DormantMark) == true)
+            {
+                return;
+            }
+
             CrossedUtility.ApplyClassHediffs(__instance);
             CrossedUtility.ApplyInfectedTattooIfInfected(__instance);
         }
