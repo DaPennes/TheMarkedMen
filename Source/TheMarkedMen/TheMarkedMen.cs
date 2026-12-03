@@ -160,7 +160,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public float vehicleAssaultFrequencyMultiplier = 1f;
         public int firstMarkedRaidDay = 45;
         public float raidPointsMultiplier = 1f;
-        public float minimumRaidPoints = 2000f;
+        public float minimumRaidPoints = 400f;
         public float maximumRaidPoints = 10000f;
         public float raidEscalationPerRaid = 0.05f;
         public float raidEscalationMaxBonus = 2f;
@@ -652,7 +652,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref vehicleAssaultFrequencyMultiplier, "vehicleAssaultFrequencyMultiplier", 1f);
             Scribe_Values.Look(ref firstMarkedRaidDay, "firstMarkedRaidDay", 45);
             Scribe_Values.Look(ref raidPointsMultiplier, "raidPointsMultiplier", 1f);
-            Scribe_Values.Look(ref minimumRaidPoints, "minimumRaidPoints", 2000f);
+            Scribe_Values.Look(ref minimumRaidPoints, "minimumRaidPoints", 400f);
             Scribe_Values.Look(ref maximumRaidPoints, "maximumRaidPoints", 10000f);
             Scribe_Values.Look(ref raidEscalationPerRaid, "raidEscalationPerRaid", DefaultRaidEscalationPerRaid);
             Scribe_Values.Look(ref raidEscalationMaxBonus, "raidEscalationMaxBonus", DefaultRaidEscalationMaxBonus);
@@ -857,7 +857,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     vehicleAssaultFrequencyMultiplier = 1f;
                     firstMarkedRaidDay = 45;
                     raidPointsMultiplier = 1f;
-                    minimumRaidPoints = 2000f;
+                    minimumRaidPoints = 400f;
                     maximumRaidPoints = 10000f;
                     raidEscalationPerRaid = DefaultRaidEscalationPerRaid;
                     raidEscalationMaxBonus = DefaultRaidEscalationMaxBonus;
@@ -1282,10 +1282,9 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             float maximum = Mathf.Max(0f, settings.maximumRaidPoints);
             float minimum = Mathf.Clamp(settings.minimumRaidPoints, 0f, maximum);
             float multiplier = Mathf.Max(0.05f, settings.raidPointsMultiplier);
-            float sourcePoints = float.IsNaN(points) || float.IsInfinity(points)
-                ? minimum
-                : Mathf.Max(points, minimum);
-            return Mathf.Clamp(sourcePoints * multiplier, minimum, maximum);
+            // Don't force a floor — let the storyteller/difficulty determine the baseline;
+            // minimumRaidPoints now acts as an optional cap rather than an override.
+            return Mathf.Clamp(points * multiplier, minimum, maximum);
         }
 
         public static float CurrentTerminalTransformationChance(HediffCompProperties_CrossVirus props)
@@ -3013,9 +3012,9 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
         public float CalculateEscalatedRaidPoints(float points)
         {
-            float minimum = Mathf.Max(CADefOf.CrossedRaid?.minThreatPoints ?? 120f, TheMarkedMenMod.Settings?.minimumRaidPoints ?? 120f);
-            float basePoints = Mathf.Max(points, minimum);
-            return TheMarkedMenSettings.ApplyRaidPointSettings(Mathf.Max(basePoints, basePoints * CurrentRaidEscalationMultiplier()));
+            // Don't force a floor here either — ApplyRaidPointSettings handles clamping
+            float escalated = points * CurrentRaidEscalationMultiplier();
+            return TheMarkedMenSettings.ApplyRaidPointSettings(escalated);
         }
 
         private float CurrentRaidEscalationMultiplier()
@@ -3672,19 +3671,17 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
         internal static float GetStorytellerRaidPointBaseline(Map map, IncidentDef incident, float existingPoints)
         {
-            float minimum = Mathf.Max(
-                incident == null ? 120f : incident.minThreatPoints,
-                TheMarkedMenMod.Settings?.minimumRaidPoints ?? 120f);
+            float incidentMin = incident == null ? 120f : incident.minThreatPoints;
             if (map == null)
             {
-                return Mathf.Max(existingPoints, minimum);
+                return Mathf.Max(existingPoints, incidentMin);
             }
 
             float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
             // Scale baseline by current difficulty so Phoebe Friendly produces proportionally fewer points.
             float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
             float scaled = Mathf.Clamp(storytellerPoints * difficultyScale, 200f, 15000f);
-            return Mathf.Max(existingPoints, scaled, minimum);
+            return Mathf.Max(existingPoints, scaled, incidentMin);
         }
 
         /// <summary>Returns the current game difficulty as a raw scale factor (PhoebeFriendly≈0.7, RandyRandom≈1.75).</summary>
@@ -4162,22 +4159,22 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         
         
         
-        private const int MinRaidCount = 6;
+        private const int MinRaidCount = 1;
         private const float RaidPointsPerPawn = 90f;
 
         // Picks a random threat-point total from storyteller defaults, scaled by difficulty, clamped to mod settings.
         private static float BuildRandomRaidPoints(Map map, IncidentDef incident)
         {
-            float minimum = Mathf.Max(incident?.minThreatPoints ?? 120f, TheMarkedMenMod.Settings?.minimumRaidPoints ?? 120f);
+            float incidentMin = incident?.minThreatPoints ?? 120f;
             if (map == null)
             {
-                return Mathf.Max(minimum, TheMarkedMenSettings.ApplyRaidPointSettings(minimum));
+                return TheMarkedMenSettings.ApplyRaidPointSettings(incidentMin);
             }
             float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
             float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
             // Clamp per-difficulty story points to vanilla-style bounds so low difficulties don't over-scale.
             float scaledPoints = Mathf.Clamp(storytellerPoints * difficultyScale, 300f, 12000f);
-            return TheMarkedMenSettings.ApplyRaidPointSettings(Mathf.Max(minimum, scaledPoints));
+            return TheMarkedMenSettings.ApplyRaidPointSettings(Mathf.Max(incidentMin, scaledPoints));
         }
 
         public override float ChanceFactorNow(IIncidentTarget target)
@@ -4290,7 +4287,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             // Difficulty scales the pawn count range so each storyteller/difficulty gets proportional raid sizes.
             float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
             float minPawns = Mathf.Lerp(4f, 24f, threat) * difficultyScale;
-            int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minPawns)));
+            // Scale the points-per-pawn baseline so low difficulties genuinely produce fewer pawns,
+            // not just a lower floor while still dividing by the full 90pts/pawn.
+            float effectivePointsPerPawn = RaidPointsPerPawn / difficultyScale;
+            int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / effectivePointsPerPawn, minPawns)));
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.16f), 1, 8);
             int availableCapacity = Mathf.Max(
                 0,
