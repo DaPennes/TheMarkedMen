@@ -1267,7 +1267,12 @@ namespace TheMarkedMen
 			{
 				if (useDrugs && Rand.Chance(0.18f))
 				{
-					PawnDrugDrugPolicy.UseBestDrug(pawn);
+					// Apply GoJuice hediff as a simple combat drug
+					HediffDef goJuice = DefDatabase<HediffDef>.GetNamedSilentFail("GoJuice");
+					if (goJuice != null && pawn.health?.hediffSet?.GetFirstHediffOfDef(goJuice) == null)
+					{
+						pawn.health.AddHediff(goJuice);
+					}
 				}
 			}
 		}

@@ -153,6 +153,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public List<string> combinedAirRaidVehicleDefNames = new List<string>();
         public bool raidVehicleSelectionsConfigured;
         public bool randomizeMarkedRaids;
+        public bool randomizeInfectedTypes;
         public float markedRaidFrequencyMultiplier = 1f;
         public float warbandFrequencyMultiplier = 1f;
         public float hordeFrequencyMultiplier = 1f;
@@ -370,6 +371,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public static float VehicleAssaultFrequencyMultiplier => TheMarkedMenMod.Settings?.EffectiveVehicleAssaultFrequencyMultiplier ?? 1f;
 
         public static bool RandomizeMarkedRaids => TheMarkedMenMod.Settings?.randomizeMarkedRaids == true;
+        public static bool RandomizeInfectedTypes => TheMarkedMenMod.Settings?.randomizeInfectedTypes == true;
 
         public static bool DetailedRaidLetters => TheMarkedMenMod.Settings?.detailedRaidLetters ?? false;
 
@@ -645,6 +647,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Collections.Look(ref combinedAirRaidVehicleDefNames, "combinedAirRaidVehicleDefNames", LookMode.Value);
             Scribe_Values.Look(ref raidVehicleSelectionsConfigured, "raidVehicleSelectionsConfigured", false);
             Scribe_Values.Look(ref randomizeMarkedRaids, "randomizeMarkedRaids", false);
+            Scribe_Values.Look(ref randomizeInfectedTypes, "randomizeInfectedTypes", false);
             Scribe_Values.Look(ref markedRaidFrequencyMultiplier, "markedRaidFrequencyMultiplier", DefaultMarkedRaidFrequencyMultiplier);
             Scribe_Values.Look(ref warbandFrequencyMultiplier, "warbandFrequencyMultiplier", 1f);
             Scribe_Values.Look(ref hordeFrequencyMultiplier, "hordeFrequencyMultiplier", 1f);
@@ -840,6 +843,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 if (loadedSettingsVersion < 6)
                 {
                     randomizeMarkedRaids = false;
+                    randomizeInfectedTypes = false;
+                    randomizeInfectedTypes = false;
                     markedRaidFrequencyMultiplier = DefaultMarkedRaidFrequencyMultiplier;
                 }
 
@@ -1048,6 +1053,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawCheckbox(listing, "MarkedMen_Settings_EnableHordes".Translate(), ref scheduledHordesEnabled, "MarkedMen_Settings_EnableHordesDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_EnableProbes".Translate(), ref scoutingProbesEnabled, "MarkedMen_Settings_EnableProbesDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_RandomizeRaids".Translate(), ref randomizeMarkedRaids, "MarkedMen_Settings_RandomizeRaidsDesc".Translate());
+            DrawCheckbox(listing, "MarkedMen_Settings_RandomizeInfectedTypes".Translate(), ref randomizeInfectedTypes, "MarkedMen_Settings_RandomizeInfectedTypesDesc".Translate());
             DrawInt(listing, "MarkedMen_Settings_firstMarkedRaidDay".Translate(), ref firstMarkedRaidDay, 1, 600, "firstMarkedRaidDay", "MarkedMen_Settings_firstMarkedRaidDayDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_markedRaidFrequencyMultiplier".Translate(), ref markedRaidFrequencyMultiplier, MinMarkedRaidFrequencyMultiplier, MaxMarkedRaidFrequencyMultiplier, "markedRaidFrequencyMultiplier", "MarkedMen_Settings_markedRaidFrequencyMultiplierDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_warbandFrequencyMultiplier".Translate(), ref warbandFrequencyMultiplier, 0f, MaxMarkedRaidFrequencyMultiplier, "warbandFrequencyMultiplier", "MarkedMen_Settings_warbandFrequencyMultiplierDesc".Translate());
@@ -2097,6 +2103,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             ApplyBaselinePreset(false);
             currentPreset = BrutalPresetName;
             randomizeMarkedRaids = true;
+            randomizeInfectedTypes = true;
             markedRaidFrequencyMultiplier = 1.6f;
             warbandFrequencyMultiplier = 1.4f;
             hordeFrequencyMultiplier = 1.8f;
@@ -2166,6 +2173,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             scheduledHordesEnabled = true;
             scoutingProbesEnabled = true;
             randomizeMarkedRaids = true;
+            randomizeInfectedTypes = true;
             markedRaidFrequencyMultiplier = 1.2f;
             hordeFrequencyMultiplier = 2.2f;
             probeFrequencyMultiplier = 1.6f;
@@ -3783,7 +3791,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             parms.faction = crossed;
             // Scale probe points by difficulty so low-difficulty games send smaller scout packs.
             float storyProbepoints = StorytellerUtility.DefaultThreatPointsNow(map) * 0.45f;
-            float difficultyScale = CurrentDifficultyScale();
+            float difficultyScale = TheMarkedMenGameComponent.CurrentDifficultyScale();
             parms.points = Mathf.Max(probeDef.minThreatPoints, Mathf.Clamp(storyProbepoints * difficultyScale, 80f, 3000f));
             parms.pawnGroupKind = PawnGroupKindDefOf.Combat;
             parms.canKidnap = false;
@@ -4469,7 +4477,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             // Scale horde counts by difficulty so low-difficulty games don't spawn impossibly large hordes.
-            float difficultyScale = CurrentDifficultyScale();
+            float difficultyScale = TheMarkedMenGameComponent.CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
             float threatScale = CurrentThreatScale();
             float storytellerCountFactor = Mathf.Clamp(Mathf.Sqrt(threatScale), 0.7f, 1.35f);
@@ -4642,7 +4650,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         {
             float storytellerPoints = map == null ? minThreatPoints : StorytellerUtility.DefaultThreatPointsNow(map);
             // Scale probe points by difficulty so low-difficulty games send smaller scout packs.
-            float difficultyScale = CurrentDifficultyScale();
+            float difficultyScale = TheMarkedMenGameComponent.CurrentDifficultyScale();
             float points = Mathf.Max(existingPoints, Mathf.Clamp(storytellerPoints * 0.45f * difficultyScale, 80f, 3000f), minThreatPoints);
             return TheMarkedMenSettings.ApplyRaidPointSettings(points);
         }
@@ -4660,7 +4668,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             // Scale probe counts by difficulty so low-difficulty games have smaller scout packs.
-            float difficultyScale = CurrentDifficultyScale();
+            float difficultyScale = TheMarkedMenGameComponent.CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
             int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * difficultyScale);
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.2f), 1, 2);
@@ -4896,7 +4904,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             // Scale ambush counts by difficulty.
-            float difficultyScale = CurrentDifficultyScale();
+            float difficultyScale = TheMarkedMenGameComponent.CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
             int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * difficultyScale);
 

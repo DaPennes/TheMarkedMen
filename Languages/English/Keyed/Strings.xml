@@ -141,6 +141,8 @@
   <MarkedMen_Settings_EnableProbesDesc>Allows small scouting packs that test the colony before larger attacks arrive.</MarkedMen_Settings_EnableProbesDesc>
   <MarkedMen_Settings_RandomizeRaids>Randomize raid timing and arrival patterns</MarkedMen_Settings_RandomizeRaids>
   <MarkedMen_Settings_RandomizeRaidsDesc>Adds uncertainty to raid intervals and arrival modes. Disable this for predictable testing or calmer pacing.</MarkedMen_Settings_RandomizeRaidsDesc>
+  <MarkedMen_Settings_RandomizeInfectedTypes>Randomize infected types in raids</MarkedMen_Settings_RandomizeInfectedTypes>
+  <MarkedMen_Settings_RandomizeInfectedTypesDesc>When enabled, all infected variants (Civilians, Scouts, Hunters, Shooters, Raiders, Soldiers, Brutes, Pyromaniacs, Alphas, Warlords, Marked Ones) have a more even chance to appear in raids instead of being weighted by threat level. Presets Hard and Very Hard enable this by default. The per-type weight multipliers in Enemy Mix still apply on top of the base randomization.</MarkedMen_Settings_RandomizeInfectedTypesDesc>
   <MarkedMen_Settings_firstMarkedRaidDay>The appointed time draws near... (days)</MarkedMen_Settings_firstMarkedRaidDay>
   <MarkedMen_Settings_firstMarkedRaidDayDesc>When did the infection begin? The chronometer flickers. The Marked will come when they are ready.</MarkedMen_Settings_firstMarkedRaidDayDesc>
   <MarkedMen_Settings_markedRaidFrequencyMultiplier>Global event frequency multiplier</MarkedMen_Settings_markedRaidFrequencyMultiplier>

@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("TheMarkedMen")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Release")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("0.51.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.51+21aeea705c2864065df8c1db857231db05a331e6")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("0.51+3ffa397d11be426b9f3a3f6edd2c273eb5fd15a4")]
 [assembly: System.Reflection.AssemblyProductAttribute("TheMarkedMen")]
 [assembly: System.Reflection.AssemblyTitleAttribute("TheMarkedMen")]
 [assembly: System.Reflection.AssemblyVersionAttribute("0.51.0.0")]
