@@ -3687,7 +3687,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
             float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
             // Scale baseline by current difficulty so Phoebe Friendly produces proportionally fewer points.
-            float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+            float difficultyScale = CurrentDifficultyScale();
             float scaled = Mathf.Clamp(storytellerPoints * difficultyScale, 200f, 15000f);
             return Mathf.Max(existingPoints, scaled, incidentMin);
         }

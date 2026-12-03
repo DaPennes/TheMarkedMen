@@ -2,6 +2,7 @@ using RimWorld;
 using UnityEngine;
 using Verse;
 using System.Collections.Generic;
+using System;
 
 namespace TheMarkedMen
 {
@@ -30,11 +31,13 @@ namespace TheMarkedMen
         public CrossedRaidComposition(CrossedRaidCompositionRole role, float points)
         {
             this.role = role;
-            threat = NormalizeThreat(points);
             TheMarkedMenSettings settings = TheMarkedMenMod.Settings;
+            float minPoints = settings?.minimumRaidPoints ?? 2000f;
+            float maxPoints = settings?.maximumRaidPoints ?? 10000f;
+            threat = NormalizeThreat(points, minPoints, maxPoints);
             int configuredAlphas = Mathf.Clamp(settings?.maximumAlphasPerRaid ?? 2, 0, 99);
-            
-            
+
+
             maxAlphas = Mathf.Min(configuredAlphas, Mathf.Max(1, Mathf.RoundToInt(points / 1800f)));
             maxWarlords = Mathf.Clamp(Mathf.RoundToInt(points / 5000f), 1, 3);
             maxMarkedMen = role == CrossedRaidCompositionRole.Warband
@@ -50,16 +53,41 @@ namespace TheMarkedMen
             // When randomized, give all leader types equal chance
             if (randomize)
             {
-                List<PawnKindDef> candidates = new List<PawnKindDef>();
-                if (CADefOf.MarkedMan != null) candidates.Add(CADefOf.MarkedMan);
-                if (CADefOf.CrossedWarlord != null) candidates.Add(CADefOf.CrossedWarlord);
-                if (CADefOf.CrossedAlpha != null && settings?.maximumAlphasPerRaid > 0) candidates.Add(CADefOf.CrossedAlpha);
-                if (CADefOf.CrossedCivilian != null) candidates.Add(CADefOf.CrossedCivilian);
-                if (CADefOf.CrossedScout != null) candidates.Add(CADefOf.CrossedScout);
+                // Static array of candidate leader kinds; filter nulls inline
+                PawnKindDef[] candidates = {
+                    CADefOf.MarkedMan,
+                    CADefOf.CrossedWarlord,
+                    CADefOf.CrossedAlpha,
+                    CADefOf.CrossedCivilian,
+                    CADefOf.CrossedScout
+                };
 
-                if (candidates.Count > 0)
+                // Count valid candidates
+                int validCount = 0;
+                for (int i = 0; i < candidates.Length; i++)
                 {
-                    return candidates.RandomElement();
+                    if (candidates[i] != null)
+                    {
+                        validCount++;
+                    }
+                }
+
+                if (validCount > 0)
+                {
+                    // Pick random valid candidate
+                    int pick = Rand.Range(0, validCount);
+                    int idx = 0;
+                    for (int i = 0; i < candidates.Length; i++)
+                    {
+                        if (candidates[i] != null)
+                        {
+                            if (idx == pick)
+                            {
+                                return candidates[i];
+                            }
+                            idx++;
+                        }
+                    }
                 }
             }
 
@@ -101,6 +129,73 @@ namespace TheMarkedMen
             }
         }
 
+        // Data-driven weight definitions for each role
+        // Format: (PawnKindDef kind, float randomizeWeight, float low, float high, Func<bool> capCheck)
+        private struct WeightEntry
+        {
+            public PawnKindDef kind;
+            public float randomizeWeight;
+            public float low;
+            public float high;
+            public Func<bool> capCheck;
+        }
+
+        private static readonly WeightEntry[] ProbeWeights = {
+            new() { kind = CADefOf.CrossedScout,      randomizeWeight = 5f, low = 5f,  high = 6f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedHunter,     randomizeWeight = 4f, low = 3f,  high = 5f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedShooter,    randomizeWeight = 4f, low = 2f,  high = 4f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedCivilian,   randomizeWeight = 4f, low = 3f,  high = 2.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedPyromaniac, randomizeWeight = 2f, low = 0.5f, high = 1.75f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedRaider,     randomizeWeight = 2f, low = 0.5f, high = 1.5f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedSoldier,    randomizeWeight = 2f, low = 0.25f, high = 1f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedBrute,      randomizeWeight = 2f, low = 0.35f, high = 1.25f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedAlpha,      randomizeWeight = 1f, low = 0.05f, high = 0.3f, capCheck = () => false },
+            new() { kind = CADefOf.CrossedWarlord,    randomizeWeight = 0.5f, low = 0.01f, high = 0.08f, capCheck = () => false },
+            new() { kind = CADefOf.MarkedMan,         randomizeWeight = 0.5f, low = 0.01f, high = 0.03f, capCheck = () => false },
+        };
+
+        private static readonly WeightEntry[] HordeWeights = {
+            new() { kind = CADefOf.CrossedCivilian,   randomizeWeight = 6f, low = 14f, high = 7f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedScout,      randomizeWeight = 5f, low = 2f,  high = 5f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedHunter,     randomizeWeight = 5f, low = 3f,  high = 7f,   capCheck = () => true },
+            new() { kind = CADefOf.CrossedShooter,    randomizeWeight = 5f, low = 2f,  high = 5.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedRaider,     randomizeWeight = 5f, low = 1.5f, high = 5f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedSoldier,    randomizeWeight = 5f, low = 0.5f, high = 3.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedBrute,      randomizeWeight = 5f, low = 1.5f, high = 5f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedPyromaniac, randomizeWeight = 5f, low = 2f,  high = 4f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedAlpha,      randomizeWeight = 2f, low = 0.2f, high = 1.2f, capCheck = () => false },
+            new() { kind = CADefOf.CrossedWarlord,    randomizeWeight = 1f, low = 0.05f, high = 0.5f, capCheck = () => false },
+            new() { kind = CADefOf.MarkedMan,         randomizeWeight = 1f, low = 0.02f, high = 0.25f, capCheck = () => false },
+        };
+
+        private static readonly WeightEntry[] AmbushWeights = {
+            new() { kind = CADefOf.CrossedCivilian,   randomizeWeight = 5f, low = 8f,  high = 4f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedHunter,     randomizeWeight = 5f, low = 4f,  high = 8f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedScout,      randomizeWeight = 5f, low = 3f,  high = 5f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedShooter,    randomizeWeight = 5f, low = 2f,  high = 4.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedRaider,     randomizeWeight = 5f, low = 2f,  high = 4.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedSoldier,    randomizeWeight = 5f, low = 1f,  high = 3f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedPyromaniac, randomizeWeight = 5f, low = 1.5f, high = 3.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedBrute,      randomizeWeight = 5f, low = 0.8f, high = 3f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedAlpha,      randomizeWeight = 2f, low = 0.1f, high = 0.7f, capCheck = () => false },
+            new() { kind = CADefOf.CrossedWarlord,    randomizeWeight = 1f, low = 0.02f, high = 0.25f, capCheck = () => false },
+            new() { kind = CADefOf.MarkedMan,         randomizeWeight = 1f, low = 0.01f, high = 0.1f, capCheck = () => false },
+        };
+
+        private static readonly WeightEntry[] WarbandWeights = {
+            new() { kind = CADefOf.CrossedCivilian,   randomizeWeight = 6f, low = 16f, high = 6f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedScout,      randomizeWeight = 5f, low = 3f,  high = 6f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedHunter,     randomizeWeight = 5f, low = 3f,  high = 6.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedShooter,    randomizeWeight = 5f, low = 2.5f, high = 7f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedRaider,     randomizeWeight = 5f, low = 2f,  high = 6f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedSoldier,    randomizeWeight = 5f, low = 1f,  high = 5f,  capCheck = () => true },
+            new() { kind = CADefOf.CrossedBrute,      randomizeWeight = 5f, low = 0.8f, high = 3.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedPyromaniac, randomizeWeight = 5f, low = 1f,  high = 2.5f, capCheck = () => true },
+            new() { kind = CADefOf.CrossedAlpha,      randomizeWeight = 2f, low = 0.15f, high = 1.1f, capCheck = () => false },
+            new() { kind = CADefOf.CrossedWarlord,    randomizeWeight = 1f, low = 0.03f, high = 0.45f, capCheck = () => false },
+            new() { kind = CADefOf.MarkedMan,         randomizeWeight = 1f, low = 0.01f, high = 0.2f, capCheck = () => false },
+        };
+
         public PawnKindDef Pick()
         {
             PawnKindDef selected = null;
@@ -113,61 +208,45 @@ namespace TheMarkedMen
             // have a more even chance instead of being heavily skewed by threat level.
             bool randomize = TheMarkedMenSettings.RandomizeInfectedTypes;
 
-            if (role == CrossedRaidCompositionRole.Probe)
+            // Select the appropriate weight array for this role
+            WeightEntry[] weights = role switch
             {
-                Add(ref selected, ref totalWeight, CADefOf.CrossedScout, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedScout, 5f) : W(5f, 6f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedHunter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedHunter, 4f) : W(3f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedShooter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedShooter, 4f) : W(2f, 4f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedCivilian, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedCivilian, 4f) : W(3f, 2.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedPyromaniac, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedPyromaniac, 2f) : W(0.5f, 1.75f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedRaider, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedRaider, 2f) : W(0.5f, 1.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedSoldier, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedSoldier, 2f) : W(0.25f, 1f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedBrute, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedBrute, 2f) : W(0.35f, 1.25f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedAlpha, alphaAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedAlpha, 1f) : W(0.05f, 0.3f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.CrossedWarlord, warlordAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedWarlord, 0.5f) : W(0.01f, 0.08f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.MarkedMan, markedManAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.MarkedMan, 0.5f) : W(0.01f, 0.03f)) : 0f);
-            }
-            else if (role == CrossedRaidCompositionRole.Horde)
+                CrossedRaidCompositionRole.Probe => ProbeWeights,
+                CrossedRaidCompositionRole.Horde => HordeWeights,
+                CrossedRaidCompositionRole.Ambush => AmbushWeights,
+                _ => WarbandWeights
+            };
+
+            // Apply caps dynamically for elite types
+            bool alphaCap = alphaAllowed;
+            bool warlordCap = warlordAllowed;
+            bool markedManCap = markedManAllowed;
+
+            foreach (var entry in weights)
             {
-                Add(ref selected, ref totalWeight, CADefOf.CrossedCivilian, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedCivilian, 6f) : W(14f, 7f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedScout, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedScout, 5f) : W(2f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedHunter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedHunter, 5f) : W(3f, 7f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedShooter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedShooter, 5f) : W(2f, 5.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedRaider, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedRaider, 5f) : W(1.5f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedSoldier, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedSoldier, 5f) : W(0.5f, 3.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedBrute, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedBrute, 5f) : W(1.5f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedPyromaniac, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedPyromaniac, 5f) : W(2f, 4f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedAlpha, alphaAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedAlpha, 2f) : W(0.2f, 1.2f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.CrossedWarlord, warlordAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedWarlord, 1f) : W(0.05f, 0.5f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.MarkedMan, markedManAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.MarkedMan, 1f) : W(0.02f, 0.25f)) : 0f);
-            }
-            else if (role == CrossedRaidCompositionRole.Ambush)
-            {
-                Add(ref selected, ref totalWeight, CADefOf.CrossedCivilian, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedCivilian, 5f) : W(8f, 4f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedHunter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedHunter, 5f) : W(4f, 8f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedScout, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedScout, 5f) : W(3f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedShooter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedShooter, 5f) : W(2f, 4.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedRaider, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedRaider, 5f) : W(2f, 4.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedSoldier, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedSoldier, 5f) : W(1f, 3f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedPyromaniac, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedPyromaniac, 5f) : W(1.5f, 3.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedBrute, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedBrute, 5f) : W(0.8f, 3f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedAlpha, alphaAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedAlpha, 2f) : W(0.1f, 0.7f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.CrossedWarlord, warlordAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedWarlord, 1f) : W(0.02f, 0.25f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.MarkedMan, markedManAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.MarkedMan, 1f) : W(0.01f, 0.1f)) : 0f);
-            }
-            else
-            {
-                Add(ref selected, ref totalWeight, CADefOf.CrossedCivilian, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedCivilian, 6f) : W(16f, 6f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedScout, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedScout, 5f) : W(3f, 6f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedHunter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedHunter, 5f) : W(3f, 6.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedShooter, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedShooter, 5f) : W(2.5f, 7f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedRaider, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedRaider, 5f) : W(2f, 6f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedSoldier, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedSoldier, 5f) : W(1f, 5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedBrute, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedBrute, 5f) : W(0.8f, 3.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedPyromaniac, randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedPyromaniac, 5f) : W(1f, 2.5f));
-                Add(ref selected, ref totalWeight, CADefOf.CrossedAlpha, alphaAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedAlpha, 2f) : W(0.15f, 1.1f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.CrossedWarlord, warlordAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.CrossedWarlord, 1f) : W(0.03f, 0.45f)) : 0f);
-                Add(ref selected, ref totalWeight, CADefOf.MarkedMan, markedManAllowed ? (randomize ? TheMarkedMenSettings.AdjustKindWeight(CADefOf.MarkedMan, 1f) : W(0.01f, 0.2f)) : 0f);
+                if (entry.kind == null)
+                    continue;
+
+                bool capPass = entry.capCheck();
+                if (!capPass)
+                {
+                    // For elite types, check dynamic caps
+                    if (entry.kind == CADefOf.CrossedAlpha) capPass = alphaAllowed;
+                    else if (entry.kind == CADefOf.CrossedWarlord) capPass = warlordAllowed;
+                    else if (entry.kind == CADefOf.MarkedMan) capPass = markedManAllowed;
+                }
+
+                if (!capPass)
+                    continue;
+
+                float weight = randomize
+                    ? TheMarkedMenSettings.AdjustKindWeight(entry.kind, entry.randomizeWeight)
+                    : Mathf.Lerp(entry.low, entry.high, threat);
+
+                if (weight > 0f)
+                {
+                    Add(ref selected, ref totalWeight, entry.kind, weight);
+                }
             }
 
             if (selected == null)
@@ -191,11 +270,10 @@ namespace TheMarkedMen
             TheMarkedMenSettings.AddWeightedKind(ref selected, ref totalWeight, kind, weight);
         }
 
-        private static float NormalizeThreat(float points)
+        private float NormalizeThreat(float points, float minPoints, float maxPoints)
         {
-            TheMarkedMenSettings settings = TheMarkedMenMod.Settings;
-            float minimum = Mathf.Max(120f, settings?.minimumRaidPoints ?? 2000f);
-            float maximum = Mathf.Max(minimum + 1f, settings?.maximumRaidPoints ?? 10000f);
+            float minimum = Mathf.Max(120f, minPoints);
+            float maximum = Mathf.Max(minimum + 1f, maxPoints);
             return Mathf.Clamp01((points - minimum) / (maximum - minimum));
         }
     }

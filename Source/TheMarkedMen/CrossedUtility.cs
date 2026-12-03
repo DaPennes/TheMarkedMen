@@ -18,6 +18,9 @@ namespace TheMarkedMen
 		private const string ArmorStripDueTagPrefix = "CA_CrossedArmorStripDue:";
 		private const string FearlessDueToCrossVirusTag = "CA_FearlessDueToCrossVirus";
 		private const float DefaultApparelVirusResistance = 0.02f;
+
+		// Cached GoJuice hediff for combat drug application
+		private static readonly HediffDef GoJuiceHediff = DefDatabase<HediffDef>.GetNamed("GoJuice");
 		private const float MaxWornMarkedVirusResistance = 0.45f;
 		private const string StarterLineageResistanceTag = "CA_StarterLineageResistance";
 		private const string MarkedVillageFounderTag = "CA_MarkedVillageFounder";
@@ -1268,10 +1271,9 @@ namespace TheMarkedMen
 				if (useDrugs && Rand.Chance(0.18f))
 				{
 					// Apply GoJuice hediff as a simple combat drug
-					HediffDef goJuice = DefDatabase<HediffDef>.GetNamedSilentFail("GoJuice");
-					if (goJuice != null && pawn.health?.hediffSet?.GetFirstHediffOfDef(goJuice) == null)
+					if (GoJuiceHediff != null && pawn.health?.hediffSet?.GetFirstHediffOfDef(GoJuiceHediff) == null)
 					{
-						pawn.health.AddHediff(goJuice);
+						pawn.health.AddHediff(GoJuiceHediff);
 					}
 				}
 			}
