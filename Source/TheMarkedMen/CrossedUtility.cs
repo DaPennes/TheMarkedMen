@@ -1261,8 +1261,15 @@ namespace TheMarkedMen
 				return;
 			}
 
-			
-			
+			float difficulty = Mathf.Max(0f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+			bool useDrugs = Rand.Chance(difficulty / 5f);
+			foreach (Pawn pawn in pawns)
+			{
+				if (useDrugs && Rand.Chance(0.18f))
+				{
+					PawnDrugDrugPolicy.UseBestDrug(pawn);
+				}
+			}
 		}
 
 		private static void RemoveHediffIfPresent(Pawn pawn, HediffDef def)

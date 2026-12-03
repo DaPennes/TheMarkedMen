@@ -3681,8 +3681,14 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             }
 
             float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
-            return Mathf.Max(existingPoints, storytellerPoints, minimum);
+            // Scale baseline by current difficulty so Phoebe Friendly produces proportionally fewer points.
+            float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+            float scaled = Mathf.Clamp(storytellerPoints * difficultyScale, 200f, 15000f);
+            return Mathf.Max(existingPoints, scaled, minimum);
         }
+
+        /// <summary>Returns the current game difficulty as a raw scale factor (PhoebeFriendly≈0.7, RandyRandom≈1.75).</summary>
+        public static float CurrentDifficultyScale() => Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
 
         private void TryFireScheduledHorde(int ticks)
         {
@@ -3778,7 +3784,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             IncidentParms parms = StorytellerUtility.DefaultParmsNow(probeDef.category, map);
             parms.target = map;
             parms.faction = crossed;
-            parms.points = Mathf.Max(probeDef.minThreatPoints, StorytellerUtility.DefaultThreatPointsNow(map) * 0.45f);
+            // Scale probe points by difficulty so low-difficulty games send smaller scout packs.
+            float storyProbepoints = StorytellerUtility.DefaultThreatPointsNow(map) * 0.45f;
+            float difficultyScale = CurrentDifficultyScale();
+            parms.points = Mathf.Max(probeDef.minThreatPoints, Mathf.Clamp(storyProbepoints * difficultyScale, 80f, 3000f));
             parms.pawnGroupKind = PawnGroupKindDefOf.Combat;
             parms.canKidnap = false;
             parms.canSteal = false;
@@ -4156,6 +4165,21 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         private const int MinRaidCount = 6;
         private const float RaidPointsPerPawn = 90f;
 
+        // Picks a random threat-point total from storyteller defaults, scaled by difficulty, clamped to mod settings.
+        private static float BuildRandomRaidPoints(Map map, IncidentDef incident)
+        {
+            float minimum = Mathf.Max(incident?.minThreatPoints ?? 120f, TheMarkedMenMod.Settings?.minimumRaidPoints ?? 120f);
+            if (map == null)
+            {
+                return Mathf.Max(minimum, TheMarkedMenSettings.ApplyRaidPointSettings(minimum));
+            }
+            float storytellerPoints = StorytellerUtility.DefaultThreatPointsNow(map);
+            float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+            // Clamp per-difficulty story points to vanilla-style bounds so low difficulties don't over-scale.
+            float scaledPoints = Mathf.Clamp(storytellerPoints * difficultyScale, 300f, 12000f);
+            return TheMarkedMenSettings.ApplyRaidPointSettings(Mathf.Max(minimum, scaledPoints));
+        }
+
         public override float ChanceFactorNow(IIncidentTarget target)
         {
             return base.ChanceFactorNow(target) * TheMarkedMenSettings.WarbandFrequencyMultiplier;
@@ -4202,6 +4226,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             if (component != null)
             {
                 parms.points = component.CalculateEscalatedRaidPoints(parms.points);
+            }
+            else
+            {
+                parms.points = BuildRandomRaidPoints(map, def);
             }
 
             parms.pawnGroupKind = PawnGroupKindDefOf.Combat;
@@ -4258,12 +4286,11 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
         internal static int CalculateRaidCount(float points, Map map, int reservedPawnSlots = 0)
         {
-            
-            
-            
             float threat = Mathf.InverseLerp(600f, 15000f, Mathf.Max(0f, points));
-            float minimum = Mathf.Lerp(4f, 24f, threat);
-            int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minimum)));
+            // Difficulty scales the pawn count range so each storyteller/difficulty gets proportional raid sizes.
+            float difficultyScale = Mathf.Max(0.15f, Find.Storyteller?.difficulty?.threatScale ?? 1f);
+            float minPawns = Mathf.Lerp(4f, 24f, threat) * difficultyScale;
+            int expected = Mathf.Max(MinRaidCount, Mathf.RoundToInt(Mathf.Max(points / RaidPointsPerPawn, minPawns)));
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.16f), 1, 8);
             int availableCapacity = Mathf.Max(
                 0,
@@ -4441,10 +4468,12 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     CrossedRaidTactics.GetRemainingRaidPawnCapacity(map));
             }
 
+            // Scale horde counts by difficulty so low-difficulty games don't spawn impossibly large hordes.
+            float difficultyScale = CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
             float threatScale = CurrentThreatScale();
             float storytellerCountFactor = Mathf.Clamp(Mathf.Sqrt(threatScale), 0.7f, 1.35f);
-            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * storytellerCountFactor);
+            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * storytellerCountFactor * difficultyScale);
             int threatFloor = Mathf.RoundToInt(Mathf.Lerp(minCount, Mathf.Min(maxCount, 10f), normalizedThreat));
             expected = Mathf.Clamp(Mathf.Max(expected, threatFloor), minCount, maxCount);
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.18f), 1, 5);
@@ -4612,7 +4641,9 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         private static float CalculateProbePoints(Map map, float existingPoints, float minThreatPoints)
         {
             float storytellerPoints = map == null ? minThreatPoints : StorytellerUtility.DefaultThreatPointsNow(map);
-            float points = Mathf.Max(existingPoints, storytellerPoints * 0.45f, minThreatPoints);
+            // Scale probe points by difficulty so low-difficulty games send smaller scout packs.
+            float difficultyScale = CurrentDifficultyScale();
+            float points = Mathf.Max(existingPoints, Mathf.Clamp(storytellerPoints * 0.45f * difficultyScale, 80f, 3000f), minThreatPoints);
             return TheMarkedMenSettings.ApplyRaidPointSettings(points);
         }
 
@@ -4628,8 +4659,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 return Mathf.Clamp(requestedCount, minCount, maxCount);
             }
 
+            // Scale probe counts by difficulty so low-difficulty games have smaller scout packs.
+            float difficultyScale = CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
-            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat));
+            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * difficultyScale);
             int variance = Mathf.Clamp(Mathf.RoundToInt(expected * 0.2f), 1, 2);
             return Rand.RangeInclusive(Mathf.Max(minCount, expected - variance), Mathf.Min(maxCount, expected + variance));
         }
@@ -4862,8 +4895,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 return Mathf.Clamp(requestedCount, minCount, maxCount);
             }
 
+            // Scale ambush counts by difficulty.
+            float difficultyScale = CurrentDifficultyScale();
             float normalizedThreat = Mathf.InverseLerp(5000f, 50000f, points);
-            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat));
+            int expected = Mathf.RoundToInt(Mathf.Lerp(minCount, maxCount, normalizedThreat) * difficultyScale);
 
             if (IsMarkedManStoryteller)
             {
