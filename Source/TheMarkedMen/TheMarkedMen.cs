@@ -161,7 +161,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public float vehicleAssaultFrequencyMultiplier = 1f;
         public int firstMarkedRaidDay = 45;
         public float raidPointsMultiplier = 1f;
-        public float minimumRaidPoints = 400f;
+        public float minimumRaidPoints = 35f;
         public float maximumRaidPoints = 10000f;
         public float raidEscalationPerRaid = 0.05f;
         public float raidEscalationMaxBonus = 2f;
@@ -862,7 +862,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     vehicleAssaultFrequencyMultiplier = 1f;
                     firstMarkedRaidDay = 45;
                     raidPointsMultiplier = 1f;
-                    minimumRaidPoints = 400f;
+                    minimumRaidPoints = 35f;
                     maximumRaidPoints = 10000f;
                     raidEscalationPerRaid = DefaultRaidEscalationPerRaid;
                     raidEscalationMaxBonus = DefaultRaidEscalationMaxBonus;
