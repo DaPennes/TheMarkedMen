@@ -1,9 +1,10 @@
 Changelog.txt
 Source/**/obj/
 Source/**/bin/
-Assemblies/**/*.dll
-Assemblies/**/*.pdb
-ReferenceAssemblies/**/*.dll
+1.6/**/*.dll
+1.6/**/*.pdb
+1.7/**/*.dll
+1.7/**/*.pdb
 Source/ReferenceAssemblies/**/*.dll
 *.user
 *.suo

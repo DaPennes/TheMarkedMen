@@ -4,7 +4,6 @@
     <TargetFramework>net472</TargetFramework>
     <RootNamespace>TheMarkedMen</RootNamespace>
     <AssemblyName>TheMarkedMen</AssemblyName>
-    <OutputPath>..\..\Assemblies\</OutputPath>
     <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
     <LangVersion>latest</LangVersion>
     <Nullable>disable</Nullable>
@@ -23,11 +22,9 @@
     <RimVersion Condition="'$(RimVersion)' == ''">1.6</RimVersion>
     <ModRoot>..\..\</ModRoot>
     <ReferenceAssemblies>..\ReferenceAssemblies\$(RimVersion)</ReferenceAssemblies>
-    <!-- 1.6 (the installed game) emits into the active top-level Assemblies\ so the game
-         loads it, then archives a copy into Assemblies\1.6\. 1.7 emits only into
-         Assemblies\1.7\ and never touches the active top-level Assemblies\. -->
-    <OutputPath Condition="'$(RimVersion)' == '1.7'">$(ModRoot)Assemblies\1.7\</OutputPath>
-    <OutputPath Condition="'$(RimVersion)' != '1.7'">$(ModRoot)Assemblies\</OutputPath>
+    <!-- Every build emits into its version folder (<version>\Assemblies\), which RimWorld
+         auto-loads for a matching game version. There is no shared top-level Assemblies\. -->
+    <OutputPath>$(ModRoot)$(RimVersion)\Assemblies\</OutputPath>
   </PropertyGroup>
   <ItemGroup>
     <!-- Reference every game DLL placed in the version's reference folder, so 1.6 and 1.7
@@ -45,14 +42,8 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies.net472" Version="1.0.3" PrivateAssets="all" />
   </ItemGroup>
   <Target Name="CheckReferenceAssemblies" BeforeTargets="CoreCompile">
-    <Error Condition="'$(RimVersion)' == '1.7' and !Exists('$(ReferenceAssemblies)\Assembly-CSharp.dll')"
-      Text="Source\ReferenceAssemblies\1.7 is empty. Copy the 1.7 game's managed DLLs into it (see Source\ReferenceAssemblies\1.7\README.txt) before building for 1.7." />
-  </Target>
-  <Target Name="ArchiveActiveBuild" AfterTargets="Build" Condition="'$(RimVersion)' != '1.7'">
-    <!-- Keep a version-stamped copy of the 1.6 build alongside the active one. -->
-    <ItemGroup>
-      <_ArchiveFiles Include="$(OutputPath)$(AssemblyName).dll;$(OutputPath)$(AssemblyName).pdb" />
-    </ItemGroup>
-    <Copy SourceFiles="@(_ArchiveFiles)" DestinationFolder="$(ModRoot)Assemblies\1.6\" />
+    <!-- Version-agnostic: guard whichever reference folder the active RimVersion resolves to. -->
+    <Error Condition="!Exists('$(ReferenceAssemblies)\Assembly-CSharp.dll')"
+      Text="Source\ReferenceAssemblies\$(RimVersion) is missing or empty. Copy that game version's managed DLLs into it before building." />
   </Target>
 </Project>
