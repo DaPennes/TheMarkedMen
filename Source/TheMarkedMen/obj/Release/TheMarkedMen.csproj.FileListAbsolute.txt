@@ -8,3 +8,5 @@ C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Sourc
 C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Source\TheMarkedMen\obj\Release\TheMarkedMen.sourcelink.json
 C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Source\TheMarkedMen\obj\Release\TheMarkedMen.dll
 C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Source\TheMarkedMen\obj\Release\TheMarkedMen.pdb
+C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Assemblies\1.7\TheMarkedMen.dll
+C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men\Assemblies\1.7\TheMarkedMen.pdb

@@ -20,7 +20,7 @@ namespace TheMarkedMen
 		private const float DefaultApparelVirusResistance = 0.02f;
 
 		// Cached GoJuice hediff for combat drug application
-		private static readonly HediffDef GoJuiceHediff = DefDatabase<HediffDef>.GetNamed("GoJuice");
+		private static readonly HediffDef GoJuiceHediff = DefDatabase<HediffDef>.GetNamed("GoJuice", false);
 		private const float MaxWornMarkedVirusResistance = 0.45f;
 		private const string StarterLineageResistanceTag = "CA_StarterLineageResistance";
 		private const string MarkedVillageFounderTag = "CA_MarkedVillageFounder";

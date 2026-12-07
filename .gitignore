@@ -3,6 +3,8 @@ Source/**/obj/
 Source/**/bin/
 Assemblies/**/*.dll
 Assemblies/**/*.pdb
+ReferenceAssemblies/**/*.dll
+Source/ReferenceAssemblies/**/*.dll
 *.user
 *.suo
 .claude/
