@@ -4,8 +4,6 @@ using System.Collections.Generic;
 using System.Reflection;
 using System.Reflection.Emit;
 using System.Linq;
-using System.Threading;
-using System.Threading.Tasks;
 using HarmonyLib;
 using RimWorld;
 using UnityEngine;
@@ -37,7 +35,6 @@ namespace TheMarkedMen
     {
         private const string VehicleFrameworkAssemblyName = "Vehicles";
         private const string VehicleTypeFullName = "Vehicles.VehiclePawn";
-        private const string CaravanTypeFullName = "RimWorld.Caravan";
         private const string VehicleDefTypeFullName = "Vehicles.VehicleDef";
         private const string VehiclePawnTypeFullName = "Vehicles.VehiclePawn";
         private const string VehicleRaidHelperTypeFullName = "Vehicles.RaidInjectionHelper";
@@ -53,23 +50,18 @@ namespace TheMarkedMen
         private static MethodInfo _getPawnCapacityMethod;
         private static MethodInfo _getPassengersMethod;
         private static bool _airborneVehicleDefsCached;
-        private static List<object> _airborneVehicleDefs;
-        private static FieldInfo _airborneVehicleTechLevelField;
-        private static FieldInfo _airborneVehicleNpcPropertiesField;
-        private static List<MarkedRaidVehicleOption> _landRaidVehicleOptions;
-        private static List<MarkedRaidVehicleOption> _airRaidVehicleOptions;
+        private static List<object> _airborneVehicleDefs = new();
+        private static List<MarkedRaidVehicleOption> _landRaidVehicleOptions = new();
+        private static List<MarkedRaidVehicleOption> _airRaidVehicleOptions = new();
         private static bool _vehiclePathingApiFailureLogged;
-        private static bool _vehicleDisembarkApiFailureLogged;
-        private static bool _vehicleCrewRoleApiFailureLogged;
         private static bool _vehicleControlApiFailureLogged;
-        private static bool _vehicleOrderApiFailureLogged;
 
-        private static Dictionary<int, int> _vehiclePathFailureTicks = new Dictionary<int, int>();
+        private static Dictionary<int, int> _vehiclePathFailureTicks = new();
         private const int VehiclePathFailureCooldownTicks = 120;
 
         private const int VehicleAssaultWaypointDistance = 35;
 
-        private static readonly object _initLock = new object();
+        private static readonly object _initLock = new();
         private static bool _initialized;
 
         // Lazy initialization - called on first access
@@ -297,7 +289,6 @@ namespace TheMarkedMen
             MethodInfo tryAddPawn = AccessTools.Method(vehicle.GetType(), "TryAddPawn", new[] { typeof(Pawn) });
             if (tryAddPawn == null) return;
 
-            int pawnIndex = 0;
             while (CountAvailableVehicleCrewPawns(availableRaidPawns) > MinimumGroundRaidPawns
                 && Convert.ToInt32(seatsAvailable.GetValue(vehicle, null)) > 0
                 && availableRaidPawns.Count > 0)
@@ -1162,25 +1153,24 @@ namespace TheMarkedMen
                         continue;
                     }
 
-                    int pawnIndex = 0;
                     while (CountAvailableVehicleCrewPawns(availableRaidPawns) > reservedCrew
                         && Convert.ToInt32(seatsAvailable.GetValue(vehicle, null)) > 0
-                        && pawnIndex < availableRaidPawns.Count)
+                        && availableRaidPawns.Count > 0)
                     {
-                        Pawn pawn = availableRaidPawns[pawnIndex];
+                        Pawn pawn = availableRaidPawns[0];
                         if (!CanCrewRaidVehicle(pawn))
                         {
-                            pawnIndex++;
+                            availableRaidPawns.RemoveAt(0);
                             continue;
                         }
 
                         if (tryAddPawn.Invoke(vehicle, new object[] { pawn }) is bool added && added)
                         {
-                            availableRaidPawns.RemoveAt(pawnIndex);
+                            availableRaidPawns.RemoveAt(0);
                         }
                         else
                         {
-                            pawnIndex++;
+                            break;
                         }
                     }
 

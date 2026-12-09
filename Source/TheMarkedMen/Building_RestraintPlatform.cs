@@ -1,4 +1,3 @@
-using System;
 using System.Collections.Generic;
 using RimWorld;
 using UnityEngine;
@@ -13,34 +12,20 @@ namespace TheMarkedMen
     /// </summary>
     public class Building_RestraintPlatform : Building, IThingHolder, IThingHolderWithDrawnPawn
     {
-        private ThingOwner<Pawn> heldPawnOwner;
+        private ThingOwner<Pawn> heldPawnOwner = new ThingOwner<Pawn>(null, false, LookMode.Deep);
         private RestraintExtension cachedRestraintExt;
 
         public ThingOwner<Pawn> HeldPawnOwner => heldPawnOwner;
 
-        public RestraintExtension RestraintExtension
-        {
-            get
-            {
-                if (cachedRestraintExt == null)
-                {
-                    cachedRestraintExt = def.GetModExtension<RestraintExtension>();
-                }
-                return cachedRestraintExt;
-            }
-        }
+        public RestraintExtension RestraintExtension => cachedRestraintExt ??= def.GetModExtension<RestraintExtension>();
 
-        public PawnPosture HeldPawnPosture
-        {
-            get => RestraintExtension?.heldPawnPosture ?? PawnPosture.Standing;
-        }
+        public PawnPosture HeldPawnPosture => RestraintExtension?.heldPawnPosture ?? PawnPosture.Standing;
 
         public Pawn HeldPawn
         {
             get
             {
-                if (heldPawnOwner == null || heldPawnOwner.Count == 0)
-                    return null;
+                if (heldPawnOwner?.Count == 0) return null;
                 return heldPawnOwner.InnerListForReading[0];
             }
         }
@@ -49,8 +34,6 @@ namespace TheMarkedMen
         {
             get
             {
-                if (HeldPawnPosture == null) return 0f;
-
                 var ext = RestraintExtension;
                 if (ext == null) return 0f;
 
@@ -59,9 +42,6 @@ namespace TheMarkedMen
 
                 if (ext.fixedRotation != null)
                     return ext.fixedRotation.Value.AsAngle;
-
-                if (HeldPawnPosture != null)
-                    return ext.faceRotation ? Rotation.AsAngle : Rotation.Opposite.AsAngle;
 
                 return ext.faceRotation ? Rotation.AsAngle : Rotation.Opposite.AsAngle;
             }
@@ -79,9 +59,6 @@ namespace TheMarkedMen
 
                 if (ext.fixedRotation != null)
                     return ext.fixedRotation.Value;
-
-                if (HeldPawnPosture != null)
-                    return Rot4.South;
 
                 if (!ext.faceRotation)
                     return Rotation.Opposite;
@@ -125,8 +102,15 @@ namespace TheMarkedMen
             Pawn heldPawn = HeldPawn;
             if (heldPawn != null && phase == DrawPhase.Draw)
             {
-                Vector3 vector = DrawPos + PawnDrawOffset;
-                heldPawn.Drawer.renderer.DynamicDrawPhaseAt(phase, vector, HeldPawnRotation, true);
+                try
+                {
+                    Vector3 vector = DrawPos + PawnDrawOffset;
+                    heldPawn.Drawer?.renderer?.DynamicDrawPhaseAt(phase, vector, HeldPawnRotation, true);
+                }
+                catch
+                {
+                    // Ignore drawing errors (e.g., missing textures on Vulkan)
+                }
             }
         }
 
@@ -134,22 +118,31 @@ namespace TheMarkedMen
         {
             if (def.drawerType == DrawerType.RealtimeOnly || !Spawned)
             {
-                Graphic.Draw(drawLoc, flip ? Rotation.Opposite : Rotation, this, 0f);
+                try
+                {
+                    Graphic?.Draw(drawLoc, flip ? Rotation.Opposite : Rotation, this, 0f);
+                }
+                catch
+                {
+                    // Ignore drawing errors (e.g., missing textures on Vulkan)
+                }
             }
-            SilhouetteUtility.DrawGraphicSilhouette(this, drawLoc);
+            try
+            {
+                SilhouetteUtility.DrawGraphicSilhouette(this, drawLoc);
+            }
+            catch
+            {
+                // Ignore silhouette errors
+            }
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
         {
             base.SpawnSetup(map, respawningAfterLoad);
 
-            // Ensure inspector tabs are initialized
-            if (def.inspectorTabsResolved == null)
-            {
-                def.inspectorTabsResolved = new List<InspectTabBase>();
-            }
+            def.inspectorTabsResolved ??= new List<InspectTabBase>();
 
-            // Sync held pawn position
             if (HeldPawn != null)
             {
                 HeldPawn.Position = Position;
