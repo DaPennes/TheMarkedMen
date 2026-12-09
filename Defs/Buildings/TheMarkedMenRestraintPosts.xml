@@ -3,34 +3,40 @@
   <!-- ============================================================
        Restraint Post Buildings for The Marked Men mod
        Placeable posts used to restrain infected pawns / colonists.
-       Each post binds one pawn at a time; see Comp_RestraintPost.
+       Restraint platforms use Comp_RestraintPost for simple binding
+       with TakeToPlatform/UnrestrainFromPlatform jobs.
        ============================================================ -->
 
-  <ThingDef ParentName="BuildingBase">
+  <!-- Base definition for platform-style restraint posts -->
+  <ThingDef Name="TMM_RestraintPlatformBase" Abstract="True">
+    <thingClass>TheMarkedMen.Building_RestraintPlatform</thingClass>
+    <containedPawnsSelectable>true</containedPawnsSelectable>
+    <passability>PassThroughOnly</passability>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <uiOrder>100</uiOrder>
+    <pathCost>30</pathCost>
+    <canOverlapZones>false</canOverlapZones>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <designationCategory>Furniture</designationCategory>
+    <comps>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities />
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Crucifix - restraint post -->
+  <ThingDef ParentName="TMM_RestraintPlatformBase">
     <defName>TheMarkedMen_Crucifix</defName>
     <label>crucifix</label>
-    <description>A  crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
-    <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
+    <description>A crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5001</uiOrder>
-    <tickerType>Rare</tickerType>
-    <useHitPoints>true</useHitPoints>
-    <fillPercent>0.5</fillPercent>
-    <passability>Standable</passability>
-    <rotatable>false</rotatable>
     <researchPrerequisites>
       <li>TheMarkedMen_MarkedVirusResearch</li>
     </researchPrerequisites>
-    <costList>
-      <Plasteel>4</Plasteel>
-      <Steel>4</Steel>
-    </costList>
-    <statBases>
-      <MaxHitPoints>250</MaxHitPoints>
-      <WorkToBuild>1000</WorkToBuild>
-      <Mass>15</Mass>
-      <Flammability>1</Flammability>
-    </statBases>
     <graphicData>
       <texPath>Buildings/Crucifix_TMM</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -44,31 +50,16 @@
     </comps>
   </ThingDef>
 
-  <ThingDef ParentName="BuildingBase">
+  <!-- Restraint Pole -->
+  <ThingDef ParentName="TMM_RestraintPlatformBase">
     <defName>TheMarkedMen_RestraintPole</defName>
     <label>restraint pole</label>
     <description>A pole fitted with a restraint collar. The Marked are tied to it and held in place while the restraints slowly kill them. Select the pole and choose a nearby pawn to bind, or select a pawn next to it.</description>
-    <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5002</uiOrder>
-    <tickerType>Rare</tickerType>
-    <useHitPoints>true</useHitPoints>
-    <fillPercent>0.5</fillPercent>
-    <passability>Standable</passability>
-    <rotatable>false</rotatable>
     <researchPrerequisites>
       <li>TheMarkedMen_MarkedVirusResearch</li>
     </researchPrerequisites>
-    <costList>
-      <Steel>6</Steel>
-      <Plasteel>2</Plasteel>
-    </costList>
-    <statBases>
-      <MaxHitPoints>250</MaxHitPoints>
-      <WorkToBuild>1000</WorkToBuild>
-      <Mass>15</Mass>
-      <Flammability>1</Flammability>
-    </statBases>
     <graphicData>
       <texPath>Buildings/Pole_TMM</texPath>
       <graphicClass>Graphic_Single</graphicClass>
@@ -79,6 +70,17 @@
         <bindRadius>6</bindRadius>
         <damagePerInterval>0.5</damagePerInterval>
       </li>
+      <li Class="CompProperties_AssignableToPawn">
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+        <compClass>CompAssignableToPawn</compClass>
+      </li>
     </comps>
+    <modExtensions>
+      <li Class="TheMarkedMen.RestraintExtension">
+        <heldPawnPosture>Standing</heldPawnPosture>
+        <faceRotation>false</faceRotation>
+        <pawnDrawOffsetNorth>(0, 0.01, 0.35)</pawnDrawOffsetNorth>
+      </li>
+    </modExtensions>
   </ThingDef>
 </Defs>

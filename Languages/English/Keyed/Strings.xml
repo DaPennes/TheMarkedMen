@@ -478,6 +478,8 @@
   <MarkedMen_Settings_prisonerEscapeChanceDesc>Chance per escape check that an infected prisoner attempts to break out.</MarkedMen_Settings_prisonerEscapeChanceDesc>
   <MarkedMen_Settings_PrisonerDebugLogging>Prisoner debug logging</MarkedMen_Settings_PrisonerDebugLogging>
   <MarkedMen_Settings_PrisonerDebugLoggingDesc>Write infected prisoner state changes to the game log. Use only while troubleshooting.</MarkedMen_Settings_PrisonerDebugLoggingDesc>
+  <MarkedMen_Settings_CaptureExpansionIntegration>Capture Expansion integration</MarkedMen_Settings_CaptureExpansionIntegration>
+  <MarkedMen_Settings_CaptureExpansionIntegrationDesc>Automatically disable Marked Men prisoner features when Capture Expansion is enabled. Recommended if you use both mods.</MarkedMen_Settings_CaptureExpansionIntegrationDesc>
 
   <MarkedMen_Settings_RJW_Bridge>RJW integration</MarkedMen_Settings_RJW_Bridge>
   <MarkedMen_Settings_RJW_BridgeDesc>Optional bridge for RimJobWorld. Integration is only active when RJW is installed and both switches below are enabled.</MarkedMen_Settings_RJW_BridgeDesc>
