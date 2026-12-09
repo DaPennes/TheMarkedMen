@@ -310,6 +310,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public bool prisonerRestraintEnabled = true;
         public bool prisonerDebugLogging;
         public float prisonerEscapeChance = 0.04f;
+        public bool enableCaptureExpansionIntegration = true;
 
         
         
@@ -802,6 +803,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref prisonerDebugLogging, "prisonerDebugLogging", false);
             Scribe_Values.Look(ref prisonerRestraintEnabled, "prisonerRestraintEnabled", true);
             Scribe_Values.Look(ref prisonerEscapeChance, "prisonerEscapeChance", 0.04f);
+            Scribe_Values.Look(ref enableCaptureExpansionIntegration, "enableCaptureExpansionIntegration", true);
 
             Scribe_Values.Look(ref currentPreset, "currentPreset", OutbreakPresetName);
             Scribe_Collections.Look(ref sectionOpenStates, "sectionOpenStates", LookMode.Value, LookMode.Value);
@@ -1267,6 +1269,9 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawFloat(listing, "MarkedMen_Settings_prisonerSelfHarmSuicideDays".Translate(), ref prisonerSelfHarmSuicideDays, 1f, 90f, "prisonerSelfHarmSuicideDays", "MarkedMen_Settings_prisonerSelfHarmSuicideDaysDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_prisonerEscapeAggressionMultiplier".Translate(), ref prisonerEscapeAggressionMultiplier, 0f, 5f, "prisonerEscapeAggressionMultiplier", "MarkedMen_Settings_prisonerEscapeAggressionMultiplierDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerCosmetic".Translate(), ref prisonerCosmeticEnabled, "MarkedMen_Settings_PrisonerCosmeticDesc".Translate());
+
+            DrawCheckbox(listing, "MarkedMen_Settings_CaptureExpansionIntegration".Translate(), ref enableCaptureExpansionIntegration, "MarkedMen_Settings_CaptureExpansionIntegrationDesc".Translate());
+
             DrawFloat(listing, "MarkedMen_Settings_prisonerEscapeChance".Translate(), ref prisonerEscapeChance, 0f, 1f, "prisonerEscapeChance", "MarkedMen_Settings_prisonerEscapeChanceDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerDebugLogging".Translate(), ref prisonerDebugLogging, "MarkedMen_Settings_PrisonerDebugLoggingDesc".Translate());
 
