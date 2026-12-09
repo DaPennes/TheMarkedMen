@@ -1,12 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- ============================================================
-       Restraint Post Buildings for The Marked Men mod
-       Placeable posts used to restrain infected pawns / colonists.
-       Each post binds one pawn at a time; see Building_RestraintPlatform + Comp_RestraintPost.
-       ============================================================ -->
-
-  <!-- Abstract base for restraint platforms (mirrors CE's CE_CapturePlatformBase) -->
   <ThingDef Name="TMM_RestraintPlatformBase" Abstract="True">
     <thingClass>TheMarkedMen.Building_RestraintPlatform</thingClass>
     <containedPawnsSelectable>true</containedPawnsSelectable>
