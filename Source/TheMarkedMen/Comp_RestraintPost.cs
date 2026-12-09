@@ -10,6 +10,9 @@ namespace TheMarkedMen
     // until it is released or dies.
     public class Comp_RestraintPost : ThingComp
     {
+        // Helper to check if Capture Expansion is enabled, used by Building_RestraintPost
+        public static bool IsCEEnabled => CaptureExpansionIntegration.IsCaptureExpansionEnabled();
+
         public CompProperties_RestraintPost RProps => (CompProperties_RestraintPost)props;
 
         private Pawn boundPawn;
@@ -54,6 +57,10 @@ namespace TheMarkedMen
 
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
+            // If Capture Expansion is enabled, disable restraint functionality.
+            if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
+                yield break;
+
             foreach (FloatMenuOption option in base.CompFloatMenuOptions(selPawn))
                 yield return option;
 
@@ -67,6 +74,10 @@ namespace TheMarkedMen
 
         public override IEnumerable<Gizmo> CompGetGizmosExtra()
         {
+            // If Capture Expansion is enabled, disable restraint gizmos.
+            if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
+                yield break;
+
             if (boundPawn == null || boundPawn.Dead || !boundPawn.Spawned)
                 yield break;
 

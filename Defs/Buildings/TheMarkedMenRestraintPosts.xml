@@ -10,6 +10,7 @@
     <defName>TheMarkedMen_Crucifix</defName>
     <label>crucifix</label>
     <description>A  crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5001</uiOrder>
     <tickerType>Rare</tickerType>
@@ -50,6 +51,7 @@
     <defName>TheMarkedMen_RestraintPole</defName>
     <label>restraint pole</label>
     <description>A pole fitted with a restraint collar. The Marked are tied to it and held in place while the restraints slowly kill them. Select the pole and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5002</uiOrder>
     <tickerType>Rare</tickerType>
