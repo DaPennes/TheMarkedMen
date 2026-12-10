@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>TheMarkedMen_StudyMarkedPrisoner</defName>
+    <driverClass>JobDriver_ChatWithPrisoner</driverClass>
+    <reportString>studying TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <workGiverDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </workGiverDefs>
+    <interactionDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </interactionDefs>
+  </JobDef>
+
+  <WorkGiverDef>
+    <defName>TheMarkedMen_StudyMarkedPrisoner</defName>
+    <label>study contained prisoner</label>
+    <giverClass>TheMarkedMen.WorkGiver_Warden_StudyMarkedPrisoner</giverClass>
+    <workType>Warden</workType>
+    <verb>study</verb>
+    <gerund>studying</gerund>
+    <priorityInType>70</priorityInType>
+    <requiredCapacities>
+      <li>Talking</li>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+</Defs>

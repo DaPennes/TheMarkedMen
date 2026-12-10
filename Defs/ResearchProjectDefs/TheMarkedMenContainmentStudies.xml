@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <ResearchProjectDef>
+    <defName>TheMarkedMen_CrossContainmentStudies</defName>
+    <label>Cross containment studies</label>
+    <description>By studying a properly contained Marked prisoner, researchers learn to minimize the risk of exposure during containment procedures. Unlocks the containment exposure perk: a properly contained, restrained Marked prisoner leaks significantly less infection to nearby wardens and colonists.</description>
+    <baseCost>800</baseCost>
+    <techLevel>Industrial</techLevel>
+    <researchViewX>4.50</researchViewX>
+    <researchViewY>3.50</researchViewY>
+    <prerequisites>
+      <li>TheMarkedMen_MarkedVirusResearch</li>
+    </prerequisites>
+  </ResearchProjectDef>
+</Defs>
