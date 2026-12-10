@@ -458,6 +458,16 @@
 
   <MarkedMen_Settings_MarkedPrisoners>Marked prisoners</MarkedMen_Settings_MarkedPrisoners>
   <MarkedMen_Settings_MarkedPrisonersDesc>Controls infection, restraint, self-harm, escape behavior, and cosmetic effects for infected prisoners.</MarkedMen_Settings_MarkedPrisonersDesc>
+  <MarkedMen_Settings_PrisonerSettings>Prisoner settings</MarkedMen_Settings_PrisonerSettings>
+  <MarkedMen_Settings_PrisonerSettingsDesc>Controls infection, restraint, containment, study, self-harm, escape behavior, and cosmetic effects for infected prisoners.</MarkedMen_Settings_PrisonerSettingsDesc>
+  <MarkedMen_Settings_CE_Detected>Capture Expansion detected: {0}</MarkedMen_Settings_CE_Detected>
+  <MarkedMen_Settings_CE_DetectedDesc>Capture Expansion, when present, handles compatible prisoner containment; The Marked Men defers overlapping restraint features to it and keeps its infection, self-harm, and study systems.</MarkedMen_Settings_CE_DetectedDesc>
+  <MarkedMen_Settings_ContainmentBed>Containment bed</MarkedMen_Settings_ContainmentBed>
+  <MarkedMen_Settings_ContainmentBedDesc>Allow building the containment bed, a reinforced bed that only accepts Marked prisoners.</MarkedMen_Settings_ContainmentBedDesc>
+  <MarkedMen_Settings_StudyLoop>Cross containment studies</MarkedMen_Settings_StudyLoop>
+  <MarkedMen_Settings_StudyLoopDesc>Allow wardens to study contained Marked prisoners, advancing the containment research over time and enabling the containment exposure perk once complete.</MarkedMen_Settings_StudyLoopDesc>
+  <MarkedMen_Settings_ContainmentPerkMultiplier>Containment exposure multiplier</MarkedMen_Settings_ContainmentPerkMultiplier>
+  <MarkedMen_Settings_ContainmentPerkMultiplierDesc>Once Cross containment studies are complete, scales the infection exposure a properly contained, restrained Marked prisoner leaks to nearby pawns (lower is safer).</MarkedMen_Settings_ContainmentPerkMultiplierDesc>
   <MarkedMen_Settings_PrisonerInfection>Infect prisoners</MarkedMen_Settings_PrisonerInfection>
   <MarkedMen_Settings_PrisonerInfectionDesc>Allow infected prisoners to spread the Marked Virus to nearby pawns while imprisoned.</MarkedMen_Settings_PrisonerInfectionDesc>
   <MarkedMen_Settings_PrisonerRestraint>Prisoner restraint</MarkedMen_Settings_PrisonerRestraint>
@@ -508,6 +518,12 @@
   <CA_LostSurvivor_Betrayal_Text>{PAWN} has fallen to the dormant Mark. The infection was waiting all along, and now another Marked Man walks among the colony's ruins.</CA_LostSurvivor_Betrayal_Text>
   <TheMarkedMen_MessageLostSurvivorAccepted>{0} has joined the colony. The dormant virus is now spreading.</TheMarkedMen_MessageLostSurvivorAccepted>
   <TheMarkedMen_MessageLostSurvivorRejected>{0} has been turned away. The dormant virus remains.</TheMarkedMen_MessageLostSurvivorRejected>
+  <TheMarkedMen_RestraintPost_Choose>Choose pawn to restrain...</TheMarkedMen_RestraintPost_Choose>
+  <TheMarkedMen_RestraintPost_Restraint>Restrain {0} on post</TheMarkedMen_RestraintPost_Restraint>
+  <TheMarkedMen_RestraintPost_Release>Release {0} from restraints</TheMarkedMen_RestraintPost_Release>
+  <TheMarkedMen_RestraintPost_ReleaseDesc>Remove the pawn from the restraint post. They are free to move again.</TheMarkedMen_RestraintPost_ReleaseDesc>
+  <TheMarkedMen_RestraintPost_Bound>{0} has been bound to {1}. The restraints will slowly kill them unless released.</TheMarkedMen_RestraintPost_Bound>
+  <TheMarkedMen_RestraintPost_Released>{0} has been released from the restraint post.</TheMarkedMen_RestraintPost_Released>
   <CA_RestrainPrisoner>Restrain prisoner</CA_RestrainPrisoner>
   <CA_RestrainPrisonerDesc>Bind the infected prisoner to prevent escape and reduce contact exposure. Restrained prisoners are much less dangerous but cannot work.</CA_RestrainPrisonerDesc>
   <CA_ReleasePrisoner>Release restraint</CA_ReleasePrisoner>

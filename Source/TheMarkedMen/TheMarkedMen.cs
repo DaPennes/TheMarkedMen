@@ -23,6 +23,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Harmony harmony = new Harmony("edria.themarkedmen");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
             TheMarkedMenVehicleFrameworkCompatibility.ApplyPatches(harmony);
+            TheMarkedMenPrisonerWiring.Apply(harmony);
             LongEventHandler.ExecuteWhenFinished(() => Settings?.AutoEnableRjwIntegrationIfInstalled());
             LongEventHandler.ExecuteWhenFinished(CrossedCompatibility.LogDetectedMods);
             LongEventHandler.ExecuteWhenFinished(CrossedUtility.ApplyMarkedVirusResistanceEquippedStatOffsets);
@@ -46,7 +47,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
     public sealed class TheMarkedMenSettings : ModSettings
     {
-        private const int CurrentSettingsVersion = 21;
+        private const int CurrentSettingsVersion = 22;
         public const float InfectionTransmissionChance = 0.45f;
         public const float DefaultMarkedRaidFrequencyMultiplier = 1f;
         public const float MinMarkedRaidFrequencyMultiplier = 0f;
@@ -310,6 +311,11 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public bool prisonerRestraintEnabled = true;
         public bool prisonerDebugLogging;
         public float prisonerEscapeChance = 0.04f;
+
+        // Containment & study system (Cross containment studies).
+        public bool containmentBedEnabled = true;
+        public bool studyLoopEnabled = true;
+        public float containmentPerkExposureMultiplier = 0.5f;
 
         
         
@@ -802,6 +808,9 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref prisonerDebugLogging, "prisonerDebugLogging", false);
             Scribe_Values.Look(ref prisonerRestraintEnabled, "prisonerRestraintEnabled", true);
             Scribe_Values.Look(ref prisonerEscapeChance, "prisonerEscapeChance", 0.04f);
+            Scribe_Values.Look(ref containmentBedEnabled, "containmentBedEnabled", true);
+            Scribe_Values.Look(ref studyLoopEnabled, "studyLoopEnabled", true);
+            Scribe_Values.Look(ref containmentPerkExposureMultiplier, "containmentPerkExposureMultiplier", 0.5f);
 
             Scribe_Values.Look(ref currentPreset, "currentPreset", OutbreakPresetName);
             Scribe_Collections.Look(ref sectionOpenStates, "sectionOpenStates", LookMode.Value, LookMode.Value);
@@ -1258,7 +1267,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawFloat(listing, "MarkedMen_Settings_dormantMarkAlphaChance".Translate(), ref dormantMarkAlphaChance, 0f, 1f, "dormantMarkAlphaChance", "MarkedMen_Settings_dormantMarkAlphaChanceDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_dormantMarkGroupVariantChance".Translate(), ref dormantMarkGroupVariantChance, 0f, 1f, "dormantMarkGroupVariantChance", "MarkedMen_Settings_dormantMarkGroupVariantChanceDesc".Translate());
 
-            DrawSectionHeader(listing, "MarkedMen_Settings_MarkedPrisoners".Translate(), "MarkedMen_Settings_MarkedPrisonersDesc".Translate());
+            DrawSectionHeader(listing, "MarkedMen_Settings_PrisonerSettings".Translate(), "MarkedMen_Settings_PrisonerSettingsDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerInfection".Translate(), ref prisonerInfectionEnabled, "MarkedMen_Settings_PrisonerInfectionDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerRestraint".Translate(), ref prisonerRestraintEnabled, "MarkedMen_Settings_PrisonerRestraintDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_prisonerInfectionChance".Translate(), ref prisonerInfectionChance, 0f, 1f, "prisonerInfectionChance", "MarkedMen_Settings_prisonerInfectionChanceDesc".Translate());
@@ -1269,6 +1278,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerCosmetic".Translate(), ref prisonerCosmeticEnabled, "MarkedMen_Settings_PrisonerCosmeticDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_prisonerEscapeChance".Translate(), ref prisonerEscapeChance, 0f, 1f, "prisonerEscapeChance", "MarkedMen_Settings_prisonerEscapeChanceDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerDebugLogging".Translate(), ref prisonerDebugLogging, "MarkedMen_Settings_PrisonerDebugLoggingDesc".Translate());
+            DrawHelp(listing, "MarkedMen_Settings_CE_Detected".Translate(TheMarkedMenCaptureExpansionIntegration.CaptureExpansionPresent() ? "Yes" : "No"));
+            DrawCheckbox(listing, "MarkedMen_Settings_ContainmentBed".Translate(), ref containmentBedEnabled, "MarkedMen_Settings_ContainmentBedDesc".Translate());
+            DrawCheckbox(listing, "MarkedMen_Settings_StudyLoop".Translate(), ref studyLoopEnabled, "MarkedMen_Settings_StudyLoopDesc".Translate());
+            DrawFloat(listing, "MarkedMen_Settings_ContainmentPerkMultiplier".Translate(), ref containmentPerkExposureMultiplier, 0f, 1f, "containmentPerkExposureMultiplier", "MarkedMen_Settings_ContainmentPerkMultiplierDesc".Translate());
 
             DrawSectionHeader(listing, "MarkedMen_Settings_RJW_Bridge".Translate(), "MarkedMen_Settings_RJW_BridgeDesc".Translate());
             DrawHelp(listing, "MarkedMen_Settings_RJW_Detected".Translate("No"));
@@ -1920,6 +1933,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             prisonerSelfHarmSuicideDays = Mathf.Clamp(prisonerSelfHarmSuicideDays, 1f, 90f);
             prisonerEscapeAggressionMultiplier = Mathf.Clamp(prisonerEscapeAggressionMultiplier, 0f, 5f);
             prisonerEscapeChance = Mathf.Clamp01(prisonerEscapeChance);
+            containmentPerkExposureMultiplier = Mathf.Clamp01(containmentPerkExposureMultiplier);
 
             
             markedTurnedMoveSpeedFactor = Mathf.Clamp(markedTurnedMoveSpeedFactor, 0.5f, 3f);

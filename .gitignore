@@ -1,10 +1,6 @@
 Changelog.txt
 Source/**/obj/
 Source/**/bin/
-1.6/**/*.dll
-1.6/**/*.pdb
-1.7/**/*.dll
-1.7/**/*.pdb
 Source/ReferenceAssemblies/**/*.dll
 *.user
 *.suo
@@ -21,3 +17,4 @@ CLAUDE.md*
 diff-*
 temp_vehicle*
 Assets*
+docs*
