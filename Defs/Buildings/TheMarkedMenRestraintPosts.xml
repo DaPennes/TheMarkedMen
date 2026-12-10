@@ -21,10 +21,10 @@
     <researchPrerequisites>
       <li>TheMarkedMen_MarkedVirusResearch</li>
     </researchPrerequisites>
-    <costList>
-      <Plasteel>4</Plasteel>
-      <Steel>4</Steel>
-    </costList>
+    <costStuffCount>50</costStuffCount>
+    <stuffCategories>
+      <li>Woody</li>
+    </stuffCategories>
     <statBases>
       <MaxHitPoints>250</MaxHitPoints>
       <WorkToBuild>1000</WorkToBuild>
@@ -35,6 +35,7 @@
       <texPath>Buildings/Crucifix_TMM</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(2,3)</drawSize>
+      <shaderType>CutoutComplex</shaderType>
     </graphicData>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
@@ -59,10 +60,10 @@
     <researchPrerequisites>
       <li>TheMarkedMen_MarkedVirusResearch</li>
     </researchPrerequisites>
-    <costList>
-      <Steel>6</Steel>
-      <Plasteel>2</Plasteel>
-    </costList>
+    <costStuffCount>40</costStuffCount>
+    <stuffCategories>
+      <li>Woody</li>
+    </stuffCategories>
     <statBases>
       <MaxHitPoints>250</MaxHitPoints>
       <WorkToBuild>1000</WorkToBuild>
@@ -73,6 +74,7 @@
       <texPath>Buildings/Pole_TMM_B</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2,3)</drawSize>
+      <shaderType>CutoutComplex</shaderType>
     </graphicData>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
