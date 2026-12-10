@@ -139,9 +139,20 @@ namespace TheMarkedMen
             }
         }
 
+        private static bool IsCaptureExpansionEnabled()
+        {
+            return CaptureExpansionIntegration.IsCaptureExpansionEnabled();
+        }
+
         private void TickFast()
         {
             if (cachedMarkedPrisoners.Count == 0)
+            {
+                return;
+            }
+
+            // If Capture Expansion is enabled, Marked Men prisoner systems are disabled
+            if (IsCaptureExpansionEnabled())
             {
                 return;
             }
@@ -169,6 +180,12 @@ namespace TheMarkedMen
                 return;
             }
 
+            // If Capture Expansion is enabled, skip Marked Men prisoner contagion
+            if (IsCaptureExpansionEnabled())
+            {
+                return;
+            }
+
             for (int i = 0; i < cachedMarkedPrisoners.Count; i++)
             {
                 Pawn pawn = cachedMarkedPrisoners[i];
@@ -184,6 +201,12 @@ namespace TheMarkedMen
         private void TickRare()
         {
             if (cachedMarkedPrisoners.Count == 0 || Settings == null)
+            {
+                return;
+            }
+
+            // If Capture Expansion is enabled, skip Marked Men prisoner rare ticks
+            if (IsCaptureExpansionEnabled())
             {
                 return;
             }
@@ -241,6 +264,12 @@ namespace TheMarkedMen
         private void TickSelfHarm()
         {
             if (cachedMarkedPrisoners.Count == 0 || Settings == null || !Settings.prisonerSelfHarmEnabled)
+            {
+                return;
+            }
+
+            // If Capture Expansion is enabled, skip Marked Men prisoner self-harm
+            if (IsCaptureExpansionEnabled())
             {
                 return;
             }
@@ -631,6 +660,12 @@ namespace TheMarkedMen
         private void TickCosmetic()
         {
             if (cachedMarkedPrisoners.Count == 0 || Settings == null || !Settings.prisonerCosmeticEnabled)
+            {
+                return;
+            }
+
+            // If Capture Expansion is enabled, skip Marked Men prisoner cosmetic
+            if (IsCaptureExpansionEnabled())
             {
                 return;
             }

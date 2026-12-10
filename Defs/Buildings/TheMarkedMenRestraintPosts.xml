@@ -3,13 +3,18 @@
   <!-- ============================================================
        Restraint Post Buildings for The Marked Men mod
        Placeable posts used to restrain infected pawns / colonists.
-       Each post binds one pawn at a time; see Comp_RestraintPost.
+       Supports both legacy post-style (Comp_RestraintPost) and platform-style
+       (Building_RestraintPlatform with IThingHolder) restraints.
        ============================================================ -->
 
+  <!-- ============================================================
+       LEGACY POST-STYLE RESTRAINT POSTS (Building_RestraintPost + Comp_RestraintPost)
+       Simple binding: pawn is held at post position, takes periodic damage.
+       ============================================================ -->
   <ThingDef ParentName="BuildingBase">
     <defName>TheMarkedMen_Crucifix</defName>
     <label>crucifix</label>
-    <description>A  crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <description>A crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
     <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5001</uiOrder>
@@ -80,5 +85,98 @@
         <damagePerInterval>0.5</damagePerInterval>
       </li>
     </comps>
+  </ThingDef>
+
+  <!-- ============================================================
+       PLATFORM-STYLE RESTRAINT POSTS (Building_RestraintPlatform + IThingHolder)
+       Advanced binding: pawn is held inside ThingOwner, custom drawing,
+       supports WorkGiver jobs (TakeToPlatform/RestrainToPlatform/Unrestrain).
+       ============================================================ -->
+  <!-- Base definition for platform-style restraint posts -->
+  <ThingDef Name="TMM_RestraintPlatformBase" Abstract="True">
+    <thingClass>TheMarkedMen.Building_RestraintPlatform</thingClass>
+    <containedPawnsSelectable>true</containedPawnsSelectable>
+    <passability>PassThroughOnly</passability>
+    <drawerType>RealtimeOnly</drawerType>
+    <tickerType>Normal</tickerType>
+    <terrainAffordanceNeeded>Medium</terrainAffordanceNeeded>
+    <uiOrder>100</uiOrder>
+    <pathCost>30</pathCost>
+    <canOverlapZones>false</canOverlapZones>
+    <defaultPlacingRot>South</defaultPlacingRot>
+    <designationCategory>Furniture</designationCategory>
+    <comps>
+      <li Class="CompProperties_AffectedByFacilities">
+        <linkableFacilities />
+      </li>
+    </comps>
+  </ThingDef>
+
+  <!-- Crucifix - platform style -->
+  <ThingDef ParentName="TMM_RestraintPlatformBase">
+    <defName>TheMarkedMen_Crucifix_Platform</defName>
+    <label>crucifix (platform)</label>
+    <description>A crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <designationCategory>Structure</designationCategory>
+    <uiOrder>5011</uiOrder>
+    <researchPrerequisites>
+      <li>TheMarkedMen_MarkedVirusResearch</li>
+    </researchPrerequisites>
+    <graphicData>
+      <texPath>Buildings/Crucifix_TMM</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="TheMarkedMen.CompProperties_RestraintPost">
+        <bindRadius>6</bindRadius>
+        <damagePerInterval>0.5</damagePerInterval>
+      </li>
+      <li Class="CompProperties_AssignableToPawn">
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+        <compClass>CompAssignableToPawn</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="TheMarkedMen.RestraintExtension">
+        <heldPawnPosture>Standing</heldPawnPosture>
+        <faceRotation>false</faceRotation>
+        <pawnDrawOffsetNorth>(0, 0.01, 0.35)</pawnDrawOffsetNorth>
+      </li>
+    </modExtensions>
+  </ThingDef>
+
+  <!-- Restraint Pole - platform style -->
+  <ThingDef ParentName="TMM_RestraintPlatformBase">
+    <defName>TheMarkedMen_RestraintPole_Platform</defName>
+    <label>restraint pole (platform)</label>
+    <description>A pole fitted with a restraint collar. The Marked are tied to it and held in place while the restraints slowly kill them. Select the pole and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <designationCategory>Structure</designationCategory>
+    <uiOrder>5012</uiOrder>
+    <researchPrerequisites>
+      <li>TheMarkedMen_MarkedVirusResearch</li>
+    </researchPrerequisites>
+    <graphicData>
+      <texPath>Buildings/Pole_TMM</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
+    </graphicData>
+    <comps>
+      <li Class="TheMarkedMen.CompProperties_RestraintPost">
+        <bindRadius>6</bindRadius>
+        <damagePerInterval>0.5</damagePerInterval>
+      </li>
+      <li Class="CompProperties_AssignableToPawn">
+        <maxAssignedPawnsCount>1</maxAssignedPawnsCount>
+        <compClass>CompAssignableToPawn</compClass>
+      </li>
+    </comps>
+    <modExtensions>
+      <li Class="TheMarkedMen.RestraintExtension">
+        <heldPawnPosture>Standing</heldPawnPosture>
+        <faceRotation>false</faceRotation>
+        <pawnDrawOffsetNorth>(0, 0.01, 0.35)</pawnDrawOffsetNorth>
+      </li>
+    </modExtensions>
   </ThingDef>
 </Defs>
