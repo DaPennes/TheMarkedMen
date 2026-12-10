@@ -29,8 +29,5 @@
     <driverClass>TheMarkedMen.JobDriver_RestrainToPost</driverClass>
     <reportString>restraining TargetB to the post.</reportString>
     <casualInterruptible>false</casualInterruptible>
-    <workGiverDefs>
-      <li>TheMarkedMen_RestrainToPost</li>
-    </workGiverDefs>
   </JobDef>
 </Defs>
