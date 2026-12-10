@@ -5,9 +5,6 @@ using Verse.AI;
 
 namespace TheMarkedMen
 {
-    /// <summary>
-    /// WorkGiver for wardens to unrestrain prisoners from restraint platforms.
-    /// </summary>
     public class WorkGiver_Warden_UnrestrainFromPlatform : WorkGiver_Warden
     {
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
@@ -19,7 +16,9 @@ namespace TheMarkedMen
             if (platform == null || platform.HeldPawn == null)
                 return null;
 
-            if (!pawn.CanReserve(platform))
+            Pawn prisoner = platform.HeldPawn;
+
+            if (!pawn.CanReserve(prisoner) || !pawn.CanReserve(platform))
                 return null;
 
             Job job = JobMaker.MakeJob(CADefOf.UnrestrainFromPlatformJob, platform);

@@ -15,7 +15,7 @@ param(
     [string]$ModPath = "C:\Program Files (x86)\Steam\steamapps\common\RimWorld\Mods\The Marked Men"
 )
 
-$DefsPath = Join-Path $ModPath "Defs"
+$DefsPath = Join-Path $ModPath "Common\Defs"
 $Errors = @()
 $Warnings = @()
 

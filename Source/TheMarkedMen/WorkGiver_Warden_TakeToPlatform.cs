@@ -5,9 +5,6 @@ using Verse.AI;
 
 namespace TheMarkedMen
 {
-    /// <summary>
-    /// WorkGiver for wardens to take prisoners to restraint platforms (like TakeToBed for beds).
-    /// </summary>
     public class WorkGiver_Warden_TakeToPlatform : WorkGiver_Warden
     {
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced = false)
@@ -19,7 +16,6 @@ namespace TheMarkedMen
             if (platform == null || platform.HeldPawn != null)
                 return null;
 
-            // Find a prisoner that needs to be taken to this platform
             Pawn prisoner = FindPrisonerForPlatform(pawn, platform);
             if (prisoner == null)
                 return null;
@@ -36,22 +32,18 @@ namespace TheMarkedMen
         {
             if (warden.Map == null) return null;
 
-            // Find prisoners that need to be restrained and aren't already on a platform
             foreach (Pawn prisoner in warden.Map.mapPawns.PrisonersOfColonySpawned)
             {
                 if (prisoner.Dead || prisoner.Downed || prisoner.IsQuestLodger())
                     continue;
 
-                // Skip if already restrained
                 if (IsPrisonerRestrained(prisoner))
                     continue;
 
-                // Check if prisoner can be taken to platform
                 if (!warden.CanReach(prisoner, PathEndMode.OnCell, Danger.Deadly) ||
                     !warden.CanReach(platform, PathEndMode.Touch, Danger.Deadly))
                     continue;
 
-                // Prefer Marked/infected prisoners
                 if (CrossedUtility.IsCrossedPawn(prisoner))
                     return prisoner;
             }

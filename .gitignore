@@ -2,6 +2,10 @@ Changelog.txt
 Source/**/obj/
 Source/**/bin/
 Source/ReferenceAssemblies/**/*.dll
+1.6/Assemblies/*.dll
+1.6/Assemblies/*.pdb
+1.7/Assemblies/*.dll
+1.7/Assemblies/*.pdb
 *.user
 *.suo
 .claude/

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <JobDef>
+    <defName>TheMarkedMen_StudyMarkedPrisoner</defName>
+    <driverClass>TheMarkedMen.JobDriver_StudyMarkedPrisoner</driverClass>
+    <reportString>studying TargetA.</reportString>
+    <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <workGiverDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </workGiverDefs>
+    <interactionDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </interactionDefs>
+  </JobDef>
+</Defs>
