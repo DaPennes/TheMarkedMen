@@ -31,9 +31,16 @@ namespace TheMarkedMen
 
         public static float GetPrisonerExposureChance(Pawn source)
         {
-            return MarkedPrisonerManager.IsRestrained(source)
+            float baseChance = MarkedPrisonerManager.IsRestrained(source)
                 ? RestrainedPrisonerExposureChance
                 : UnrestrainedPrisonerExposureChance;
+
+            if (source != null && source.Map != null)
+            {
+                baseChance = ContainmentUtility.ApplyPerkMultiplier(source.Map, baseChance);
+            }
+
+            return baseChance;
         }
 
         
