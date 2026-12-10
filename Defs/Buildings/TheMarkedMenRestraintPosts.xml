@@ -33,8 +33,7 @@
     </statBases>
     <graphicData>
       <texPath>Buildings/Crucifix_TMM</texPath>
-      <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
+      <graphicClass>Graphic_Multi</graphicClass>
     </graphicData>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
@@ -70,7 +69,7 @@
       <Flammability>1</Flammability>
     </statBases>
     <graphicData>
-      <texPath>Buildings/Pole_TMM</texPath>
+      <texPath>Buildings/Pole_TMM_B</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>
