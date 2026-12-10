@@ -36,11 +36,6 @@
       <graphicClass>Graphic_Multi</graphicClass>
       <drawSize>(2,3)</drawSize>
     </graphicData>
-    <building>
-      <buildingTags>
-        <li>WardenBuilding</li>
-      </buildingTags>
-    </building>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
         <bindRadius>6</bindRadius>
@@ -79,11 +74,6 @@
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(2,3)</drawSize>
     </graphicData>
-    <building>
-      <buildingTags>
-        <li>WardenBuilding</li>
-      </buildingTags>
-    </building>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
         <bindRadius>6</bindRadius>

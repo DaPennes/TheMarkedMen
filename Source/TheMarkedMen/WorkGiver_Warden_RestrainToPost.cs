@@ -6,6 +6,9 @@ namespace TheMarkedMen
 {
     /// <summary>
     /// Warden work: escort a marked prisoner to a free restraint post and bind them.
+    /// Follows the Capture Expansion pattern: warden work targets the PRISONER,
+    /// the post building is derived from it (the warden base scanner only
+    /// hands prisoner/slave pawns to JobOnThing).
     /// </summary>
     public class WorkGiver_Warden_RestrainToPost : WorkGiver_Warden
     {
@@ -14,11 +17,14 @@ namespace TheMarkedMen
             if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
                 return false;
 
-            Comp_RestraintPost comp = RestraintComp(t);
-            if (comp == null || !comp.IsFree)
+            Pawn prisoner = t as Pawn;
+            if (!IsEligiblePrisoner(prisoner))
                 return false;
 
-            return FindPrisonerForPost(pawn, comp) != null;
+            if (!base.ShouldTakeCareOfPrisoner(pawn, t, forced))
+                return false;
+
+            return FindNearestFreePost(pawn, prisoner) != null;
         }
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced)
@@ -26,58 +32,69 @@ namespace TheMarkedMen
             if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
                 return null;
 
-            Comp_RestraintPost comp = RestraintComp(t);
-            if (comp == null || !comp.IsFree)
+            Pawn prisoner = t as Pawn;
+            if (!IsEligiblePrisoner(prisoner))
                 return null;
 
-            Pawn prisoner = FindPrisonerForPost(pawn, comp);
-            if (prisoner == null)
+            if (!base.ShouldTakeCareOfPrisoner(pawn, t, forced))
                 return null;
 
-            if (!pawn.CanReserve(prisoner) || !pawn.CanReserve(t))
+            Comp_RestraintPost post = FindNearestFreePost(pawn, prisoner);
+            if (post == null)
+                return null;
+
+            if (!pawn.CanReserve(prisoner) || !pawn.CanReserve(post.parent))
                 return null;
 
             JobDef jobDef = CADefOf.RestrainToPostJob;
             if (jobDef == null)
                 return null;
 
-            Job job = JobMaker.MakeJob(jobDef, t, prisoner);
+            Job job = JobMaker.MakeJob(jobDef, post.parent, prisoner);
             job.count = 1;
             return job;
         }
 
-        private static Comp_RestraintPost RestraintComp(Thing t)
+        private static bool IsEligiblePrisoner(Pawn prisoner)
         {
-            Building post = t as Building;
-            return post?.GetComp<Comp_RestraintPost>();
+            return prisoner != null
+                && prisoner.Spawned
+                && !prisoner.Dead
+                && !prisoner.IsQuestLodger()
+                && !prisoner.Downed
+                && prisoner.IsPrisonerOfColony
+                && CrossedUtility.IsCrossedPawn(prisoner)
+                && !MarkedPrisonerManager.IsRestrained(prisoner);
         }
 
-        private static Pawn FindPrisonerForPost(Pawn warden, Comp_RestraintPost comp)
+        // Nearest free post to the prisoner that the warden can reach; the prisoner
+        // walks itself there. Reachability is checked only on the winner (1 CanReach,
+        // not one per building).
+        private static Comp_RestraintPost FindNearestFreePost(Pawn warden, Pawn prisoner)
         {
-            if (warden.Map == null || warden.Map.mapPawns == null)
+            if (warden.Map == null || warden.Map.listerBuildings == null)
                 return null;
 
-            for (int i = 0; i < warden.Map.mapPawns.PrisonersOfColonySpawned.Count; i++)
+            Comp_RestraintPost best = null;
+            float bestDist = float.MaxValue;
+            foreach (Building b in warden.Map.listerBuildings.allBuildingsColonist)
             {
-                Pawn prisoner = warden.Map.mapPawns.PrisonersOfColonySpawned[i];
-                if (prisoner.Dead || prisoner.Downed || prisoner.IsQuestLodger())
+                Comp_RestraintPost comp = b.GetComp<Comp_RestraintPost>();
+                if (comp == null || !comp.IsFree)
                     continue;
 
-                if (MarkedPrisonerManager.IsRestrained(prisoner))
-                    continue;
-
-                // Only marked/infected prisoners are restrained here.
-                if (!CrossedUtility.IsCrossedPawn(prisoner))
-                    continue;
-
-                if (!warden.CanReach(prisoner, PathEndMode.OnCell, Danger.Deadly)
-                    || !warden.CanReach(comp.parent, PathEndMode.Touch, Danger.Deadly))
-                    continue;
-
-                return prisoner;
+                float dist = prisoner.Position.DistanceToSquared(b.Position);
+                if (dist < bestDist)
+                {
+                    bestDist = dist;
+                    best = comp;
+                }
             }
 
-            return null;
+            if (best == null || !warden.CanReach(best.parent, PathEndMode.Touch, Danger.Deadly))
+                return null;
+
+            return best;
         }
     }
 }
