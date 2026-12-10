@@ -98,6 +98,10 @@ namespace TheMarkedMen
             if (settings == null || !settings.prisonerInfectionEnabled || !settings.prisonerRestraintEnabled)
                 return;
 
+            // Suppress when Capture Expansion is present — CE owns containment.
+            if (TheMarkedMenCaptureExpansionIntegration.CaptureExpansionPresent())
+                return;
+
             Pawn pawn = null;
             CompAssignableToPawn assignable = bed.GetComp<CompAssignableToPawn>();
             if (assignable != null)

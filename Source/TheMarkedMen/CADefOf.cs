@@ -112,6 +112,10 @@ namespace TheMarkedMen
         private static ThingDef syringe;
         private static ThingDef cureSyringe;
         private static HediffDef curePending;
+        private static ThingDef containmentBed;
+        private static ResearchProjectDef crossContainmentStudies;
+        private static InteractionDef studyMarkedPrisoner;
+        private static JobDef studyMarkedPrisonerJob;
         private static RulePackDef crossedSpeechPredatory;
         private static RulePackDef crossedSpeechFalseMercy;
         private static RulePackDef crossedSpeechPackLaughter;
@@ -230,6 +234,10 @@ namespace TheMarkedMen
         public static ThingDef Syringe => syringe ?? (syringe = DefDatabase<ThingDef>.GetNamedSilentFail("TheMarkedMen_Syringe"));
         public static ThingDef CureSyringe => cureSyringe ?? (cureSyringe = DefDatabase<ThingDef>.GetNamedSilentFail("TheMarkedMen_Cure_Syringe"));
         public static HediffDef CurePending => curePending ?? (curePending = DefDatabase<HediffDef>.GetNamedSilentFail("TheMarkedMen_CurePending"));
+        public static ThingDef ContainmentBed => containmentBed ?? (containmentBed = DefDatabase<ThingDef>.GetNamedSilentFail("TheMarkedMen_ContainmentBed"));
+        public static ResearchProjectDef CrossContainmentStudies => crossContainmentStudies ?? (crossContainmentStudies = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("TheMarkedMen_CrossContainmentStudies"));
+        public static InteractionDef StudyMarkedPrisoner => studyMarkedPrisoner ?? (studyMarkedPrisoner = DefDatabase<InteractionDef>.GetNamedSilentFail("TheMarkedMen_StudyMarkedPrisoner"));
+        public static JobDef StudyMarkedPrisonerJob => studyMarkedPrisonerJob ?? (studyMarkedPrisonerJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_StudyMarkedPrisoner"));
 
         public static bool IsCrossedFaceTattoo(TattooDef tattoo)
         {
