@@ -16,6 +16,13 @@ namespace TheMarkedMen
         
         private static bool? _captureExpansionLoaded;
 
+        // Single public source of truth: is Capture Expansion's assembly loaded?
+        // "Present/loaded" semantics — a toggled-off CE still counts as present.
+        public static bool CaptureExpansionPresent()
+        {
+            return CaptureExpansionLoaded;
+        }
+
         
         
         
