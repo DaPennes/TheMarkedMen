@@ -22,4 +22,15 @@
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
   </JobDef>
+  <JobDef>
+    <defName>TheMarkedMen_RestrainToPost</defName>
+    <label>restrain to post</label>
+    <description>Warden escorts a marked prisoner to a restraint post and binds them.</description>
+    <driverClass>TheMarkedMen.JobDriver_RestrainToPost</driverClass>
+    <reportString>restraining TargetB to the post.</reportString>
+    <casualInterruptible>false</casualInterruptible>
+    <workGiverDefs>
+      <li>TheMarkedMen_RestrainToPost</li>
+    </workGiverDefs>
+  </JobDef>
 </Defs>

@@ -846,7 +846,19 @@ namespace TheMarkedMen
 
         public static bool IsRestrained(Pawn pawn)
         {
-            return pawn?.health?.hediffSet?.HasHediff(CADefOf.CA_Restrained) ?? false;
+            if (pawn == null)
+            {
+                return false;
+            }
+
+            if (pawn.health?.hediffSet?.HasHediff(CADefOf.CA_Restrained) ?? false)
+            {
+                return true;
+            }
+
+            // A pawn bound to a restraint post is held the same as a bed-restrained
+            // prisoner: the escape/attack/self-harm loop is suppressed.
+            return Comp_RestraintPost.IsBound(pawn);
         }
 
         public static MarkedPrisonerManager GetForMap(Map map)

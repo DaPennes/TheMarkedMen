@@ -18,6 +18,61 @@ namespace TheMarkedMen
         private Pawn boundPawn;
         private int nextDamageTick;
 
+        // Registry so the manager/workgiver can ask "is this pawn currently bound to a post?"
+        // without scanning every building. Populated by Restrain/Release and on save-load.
+        private static readonly Dictionary<Map, HashSet<Pawn>> BoundPawnsByMap = new Dictionary<Map, HashSet<Pawn>>();
+
+        public Pawn BoundPawn => boundPawn;
+
+        public bool IsFree
+        {
+            get
+            {
+                if (boundPawn == null)
+                    return true;
+                return boundPawn.Dead || !boundPawn.Spawned;
+            }
+        }
+
+        public static bool IsBound(Pawn pawn)
+        {
+            if (pawn == null || pawn.Map == null)
+                return false;
+            HashSet<Pawn> set;
+            if (!BoundPawnsByMap.TryGetValue(pawn.Map, out set))
+                return false;
+            return set.Contains(pawn);
+        }
+
+        public static void Register(Pawn pawn)
+        {
+            if (pawn == null || pawn.Map == null)
+                return;
+            HashSet<Pawn> set;
+            if (!BoundPawnsByMap.TryGetValue(pawn.Map, out set))
+            {
+                set = new HashSet<Pawn>();
+                BoundPawnsByMap[pawn.Map] = set;
+            }
+            set.Add(pawn);
+        }
+
+        public static void Unregister(Pawn pawn)
+        {
+            if (pawn == null || pawn.Map == null)
+                return;
+            HashSet<Pawn> set;
+            if (BoundPawnsByMap.TryGetValue(pawn.Map, out set))
+                set.Remove(pawn);
+        }
+
+        // Public entry point used by the warden "restrain to post" job.
+        public void BindPawn(Pawn pawn)
+        {
+            if (IsFree)
+                Restrain(pawn);
+        }
+
         private static bool IsRestraintTarget(Pawn pawn)
         {
             return pawn != null
@@ -100,6 +155,7 @@ namespace TheMarkedMen
 
             if (boundPawn.Dead || !boundPawn.Spawned || boundPawn.Map != parent.Map)
             {
+                Unregister(boundPawn);
                 boundPawn = null;
                 return;
             }
@@ -122,6 +178,7 @@ namespace TheMarkedMen
 
             HoldPawn(pawn, parent);
             boundPawn = pawn;
+            Register(pawn);
             nextDamageTick = Find.TickManager.TicksGame + RProps.intervalTicks;
 
             Messages.Message("TheMarkedMen_RestraintPost_Bound".Translate(pawn.LabelShort, parent.LabelShort),
@@ -135,6 +192,7 @@ namespace TheMarkedMen
 
             Pawn freed = boundPawn;
             boundPawn = null;
+            Unregister(freed);
 
             if (!freed.Dead && freed.Spawned)
             {
@@ -149,6 +207,8 @@ namespace TheMarkedMen
             base.PostExposeData();
             Scribe_References.Look(ref boundPawn, "boundPawn");
             Scribe_Values.Look(ref nextDamageTick, "nextDamageTick", 0);
+            if (boundPawn != null && !boundPawn.Dead && boundPawn.Spawned)
+                Register(boundPawn);
         }
     }
 }

@@ -109,6 +109,7 @@ namespace TheMarkedMen
         private static ResearchProjectDef markedVirusResearch;
         private static JobDef drawBloodJob;
         private static JobDef injectCureJob;
+        private static JobDef restrainToPostJob;
         private static ThingDef syringe;
         private static ThingDef cureSyringe;
         private static HediffDef curePending;
@@ -227,6 +228,7 @@ namespace TheMarkedMen
         public static ResearchProjectDef MarkedVirusResearch => markedVirusResearch ?? (markedVirusResearch = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("TheMarkedMen_MarkedVirusResearch"));
         public static JobDef DrawBloodJob => drawBloodJob ?? (drawBloodJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_DrawBlood"));
         public static JobDef InjectCureJob => injectCureJob ?? (injectCureJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_InjectCure"));
+        public static JobDef RestrainToPostJob => restrainToPostJob ?? (restrainToPostJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_RestrainToPost"));
         public static ThingDef Syringe => syringe ?? (syringe = DefDatabase<ThingDef>.GetNamedSilentFail("TheMarkedMen_Syringe"));
         public static ThingDef CureSyringe => cureSyringe ?? (cureSyringe = DefDatabase<ThingDef>.GetNamedSilentFail("TheMarkedMen_Cure_Syringe"));
         public static HediffDef CurePending => curePending ?? (curePending = DefDatabase<HediffDef>.GetNamedSilentFail("TheMarkedMen_CurePending"));

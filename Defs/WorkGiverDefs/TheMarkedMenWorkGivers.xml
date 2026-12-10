@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <WorkGiverDef>
+    <defName>TheMarkedMen_RestrainToPost</defName>
+    <label>restrain marked prisoner to post</label>
+    <giverClass>TheMarkedMen.WorkGiver_Warden_RestrainToPost</giverClass>
+    <workType>Warden</workType>
+    <priorityInType>90</priorityInType>
+    <verb>restrain</verb>
+    <gerund>restraining</gerund>
+    <requiredCapacities>
+      <li>Manipulation</li>
+    </requiredCapacities>
+  </WorkGiverDef>
+</Defs>

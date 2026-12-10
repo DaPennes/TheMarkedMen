@@ -34,7 +34,13 @@
     <graphicData>
       <texPath>Buildings/Crucifix_TMM</texPath>
       <graphicClass>Graphic_Multi</graphicClass>
+      <drawSize>(2,3)</drawSize>
     </graphicData>
+    <building>
+      <buildingTags>
+        <li>WardenBuilding</li>
+      </buildingTags>
+    </building>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
         <bindRadius>6</bindRadius>
@@ -71,8 +77,13 @@
     <graphicData>
       <texPath>Buildings/Pole_TMM_B</texPath>
       <graphicClass>Graphic_Single</graphicClass>
-      <drawSize>(1,1)</drawSize>
+      <drawSize>(2,3)</drawSize>
     </graphicData>
+    <building>
+      <buildingTags>
+        <li>WardenBuilding</li>
+      </buildingTags>
+    </building>
     <comps>
       <li Class="TheMarkedMen.CompProperties_RestraintPost">
         <bindRadius>6</bindRadius>
