@@ -75,8 +75,8 @@
       <Flammability>1</Flammability>
     </statBases>
     <graphicData>
-      <texPath>Buildings/Pole/Pole_TMM</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
+      <texPath>Buildings/Pole/Pole_TMM_A</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <comps>
@@ -176,10 +176,9 @@
     </researchPrerequisites>
     <altitudeLayer>BuildingOnTop</altitudeLayer>
     <graphicData>
-      <texPath>Buildings/Pole/Pole_TMM</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
-      <drawSize>(2,3)</drawSize>
-      <drawOffset>(0,0,0.1)</drawOffset>
+      <texPath>Buildings/Pole/Pole_TMM_A</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
+      <drawSize>(1,1)</drawSize>
     </graphicData>
     <uiIconScale>0.75</uiIconScale>
     <size>(1,1)</size>
