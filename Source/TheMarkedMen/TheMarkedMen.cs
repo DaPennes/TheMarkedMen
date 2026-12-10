@@ -310,6 +310,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public bool prisonerRestraintEnabled = true;
         public bool prisonerDebugLogging;
         public float prisonerEscapeChance = 0.04f;
+        public bool containmentBedEnabled = true;
+        public bool studyLoopEnabled = true;
+        public float containmentPerkExposureMultiplier = 1f;
+        public bool enableCaptureExpansionIntegration = true;
 
         
         
@@ -802,6 +806,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref prisonerDebugLogging, "prisonerDebugLogging", false);
             Scribe_Values.Look(ref prisonerRestraintEnabled, "prisonerRestraintEnabled", true);
             Scribe_Values.Look(ref prisonerEscapeChance, "prisonerEscapeChance", 0.04f);
+            Scribe_Values.Look(ref containmentBedEnabled, "containmentBedEnabled", true);
+            Scribe_Values.Look(ref studyLoopEnabled, "studyLoopEnabled", true);
+            Scribe_Values.Look(ref containmentPerkExposureMultiplier, "containmentPerkExposureMultiplier", 1f);
+            Scribe_Values.Look(ref enableCaptureExpansionIntegration, "enableCaptureExpansionIntegration", true);
 
             Scribe_Values.Look(ref currentPreset, "currentPreset", OutbreakPresetName);
             Scribe_Collections.Look(ref sectionOpenStates, "sectionOpenStates", LookMode.Value, LookMode.Value);

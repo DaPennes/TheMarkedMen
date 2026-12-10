@@ -9,13 +9,13 @@ namespace TheMarkedMen
     // refuses any non-marked pawn. Ordinary beds are untouched (they lack the marker).
     public static class TheMarkedMenContainmentBedPatches
     {
-        // 1.6 CompAssignableToPawn likely has a CanAssignTo(Pawn) method.
+        // 1.6 CompAssignableToPawn has CanAssignTo(Pawn) returning AcceptanceReport.
         [HarmonyPatch(typeof(CompAssignableToPawn), nameof(CompAssignableToPawn.CanAssignTo))]
         public static class Patch_ContainmentBedCanAssignTo
         {
-            public static void Postfix(CompAssignableToPawn __instance, Pawn pawn, ref bool __result)
+            public static void Postfix(CompAssignableToPawn __instance, Pawn pawn, ref AcceptanceReport __result)
             {
-                if (!__result)
+                if (!__result.Accepted)
                 {
                     return;
                 }
@@ -34,7 +34,7 @@ namespace TheMarkedMen
 
                 if (pawn == null || !MarkedMenPrisonerUtility.IsMarkedPrisoner(pawn))
                 {
-                    __result = false;
+                    __result = AcceptanceReport.WasRejected;
                 }
             }
         }
