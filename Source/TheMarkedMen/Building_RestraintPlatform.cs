@@ -7,29 +7,19 @@ namespace TheMarkedMen
 {
     /// <summary>
     /// Restraint platform building that holds a pawn in place with custom drawing.
-    /// Based on Capture Expansion's Building_RestraintPlatform but standalone-compatible.
-    /// Implements IThingHolderWithDrawnPawn for proper pawn rendering.
+    /// Implements IThingHolderWithDrawnPawn for proper pawn rendering (standalone, no Anomaly DLC required).
     /// </summary>
     public class Building_RestraintPlatform : Building, IThingHolder, IThingHolderWithDrawnPawn
     {
-        private ThingOwner<Pawn> heldPawnOwner;
+        private ThingOwner<Pawn> innerContainer;
         private RestraintExtension cachedRestraintExt;
         private int nextDamageTick;
 
-        public ThingOwner<Pawn> HeldPawnOwner => heldPawnOwner;
+        public ThingOwner<Pawn> InnerContainer => innerContainer;
 
         public RestraintExtension RestraintExtension => cachedRestraintExt ??= def.GetModExtension<RestraintExtension>();
 
         public PawnPosture HeldPawnPosture => RestraintExtension?.heldPawnPosture ?? PawnPosture.Standing;
-
-        public Pawn HeldPawn
-        {
-            get
-            {
-                if (heldPawnOwner == null || heldPawnOwner.Count == 0) return null;
-                return heldPawnOwner.InnerListForReading[0];
-            }
-        }
 
         public float HeldPawnBodyAngle
         {
@@ -68,6 +58,15 @@ namespace TheMarkedMen
             }
         }
 
+        public Pawn HeldPawn
+        {
+            get
+            {
+                if (innerContainer == null || innerContainer.Count == 0) return null;
+                return innerContainer.InnerListForReading[0];
+            }
+        }
+
         public float HeldPawnDrawPos_Y => DrawPos.y + PawnDrawOffset.y;
 
         public Vector3 PawnDrawOffset
@@ -77,71 +76,7 @@ namespace TheMarkedMen
 
         public Building_RestraintPlatform()
         {
-            heldPawnOwner = new ThingOwner<Pawn>(this, false, LookMode.Deep);
-        }
-
-        public override void ExposeData()
-        {
-            base.ExposeData();
-            Scribe_Deep.Look(ref heldPawnOwner, "heldPawnOwner", this);
-            Scribe_Values.Look(ref nextDamageTick, "nextDamageTick", 0);
-
-            if (heldPawnOwner == null)
-            {
-                heldPawnOwner = new ThingOwner<Pawn>(this, false, LookMode.Deep);
-            }
-        }
-
-        public ThingOwner GetDirectlyHeldThings() => heldPawnOwner;
-
-        public void GetChildHolders(List<IThingHolder> outChildren)
-        {
-            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
-        }
-
-        public override void DynamicDrawPhaseAt(DrawPhase phase, Vector3 drawLoc, bool flip = false)
-        {
-            if (phase == DrawPhase.Draw)
-            {
-                DrawAt(drawLoc, flip);
-            }
-
-            Pawn heldPawn = HeldPawn;
-            if (heldPawn != null)
-            {
-                try
-                {
-                    Vector3 vector = DrawPos + PawnDrawOffset;
-                    heldPawn.Drawer?.renderer?.DynamicDrawPhaseAt(phase, vector, HeldPawnRotation, true);
-                }
-                catch
-                {
-                    // Ignore drawing errors (e.g., missing textures on Vulkan)
-                }
-            }
-        }
-
-        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
-        {
-            if (def.drawerType == DrawerType.RealtimeOnly || !Spawned)
-            {
-                try
-                {
-                    Graphic?.Draw(drawLoc, flip ? Rotation.Opposite : Rotation, this, 0f);
-                }
-                catch
-                {
-                    // Ignore drawing errors (e.g., missing textures on Vulkan)
-                }
-            }
-            try
-            {
-                SilhouetteUtility.DrawGraphicSilhouette(this, drawLoc);
-            }
-            catch
-            {
-                // Ignore silhouette errors
-            }
+            innerContainer = new ThingOwner<Pawn>(this, false, LookMode.Deep);
         }
 
         public override void SpawnSetup(Map map, bool respawningAfterLoad)
@@ -162,6 +97,18 @@ namespace TheMarkedMen
             if (HeldPawn != null)
             {
                 HeldPawn.Position = Position;
+            }
+        }
+
+        public override void ExposeData()
+        {
+            base.ExposeData();
+            Scribe_Deep.Look(ref innerContainer, "innerContainer", this);
+            Scribe_Values.Look(ref nextDamageTick, "nextDamageTick", 0);
+
+            if (innerContainer == null)
+            {
+                innerContainer = new ThingOwner<Pawn>(this, false, LookMode.Deep);
             }
         }
 
@@ -212,18 +159,18 @@ namespace TheMarkedMen
 
         public void EjectContents()
         {
-            if (heldPawnOwner == null || heldPawnOwner.Count == 0)
+            if (innerContainer == null || innerContainer.Count == 0)
             {
                 return;
             }
 
             if (Spawned && Map != null)
             {
-                heldPawnOwner.TryDropAll(Position, Map, ThingPlaceMode.Near);
+                innerContainer.TryDropAll(Position, Map, ThingPlaceMode.Near);
             }
             else
             {
-                heldPawnOwner.Clear();
+                innerContainer.Clear();
             }
         }
 
@@ -239,7 +186,7 @@ namespace TheMarkedMen
                 pawn.DeSpawn(DestroyMode.Vanish);
             }
 
-            if (!heldPawnOwner.TryAddOrTransfer(pawn))
+            if (!innerContainer.TryAddOrTransfer(pawn))
             {
                 if (!pawn.Spawned && pawn.MapHeld == null)
                 {
@@ -266,7 +213,7 @@ namespace TheMarkedMen
                 return null;
             }
 
-            heldPawnOwner.Remove(pawn);
+            innerContainer.Remove(pawn);
 
             if (Spawned && Map != null)
             {
@@ -278,5 +225,57 @@ namespace TheMarkedMen
 
         public bool CanAcceptPawn(Pawn pawn) =>
             !CaptureExpansionIntegration.IsCaptureExpansionEnabled() && HeldPawn == null && pawn != null;
+
+        public ThingOwner GetDirectlyHeldThings() => innerContainer;
+
+        public void GetChildHolders(List<IThingHolder> outChildren)
+        {
+            ThingOwnerUtility.AppendThingHoldersFromThings(outChildren, GetDirectlyHeldThings());
+        }
+
+        public override void DynamicDrawPhaseAt(DrawPhase phase, Vector3 drawLoc, bool flip = false)
+        {
+            if (phase == DrawPhase.Draw)
+            {
+                DrawAt(drawLoc, flip);
+            }
+
+            Pawn heldPawn = HeldPawn;
+            if (heldPawn != null)
+            {
+                try
+                {
+                    Vector3 vector = DrawPos + PawnDrawOffset;
+                    heldPawn.Drawer?.renderer?.DynamicDrawPhaseAt(phase, vector, HeldPawnRotation, true);
+                }
+                catch
+                {
+                    // Ignore drawing errors (e.g., missing textures on Vulkan)
+                }
+            }
+        }
+
+        protected override void DrawAt(Vector3 drawLoc, bool flip = false)
+        {
+            if (def.drawerType == DrawerType.RealtimeOnly || !Spawned)
+            {
+                try
+                {
+                    Graphic?.Draw(drawLoc, flip ? Rotation.Opposite : Rotation, this, 0f);
+                }
+                catch
+                {
+                    // Ignore drawing errors (e.g., missing textures on Vulkan)
+                }
+            }
+            try
+            {
+                SilhouetteUtility.DrawGraphicSilhouette(this, drawLoc);
+            }
+            catch
+            {
+                // Ignore silhouette errors
+            }
+        }
     }
 }

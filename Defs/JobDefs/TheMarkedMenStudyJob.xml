@@ -5,6 +5,12 @@
     <driverClass>JobDriver_ChatWithPrisoner</driverClass>
     <reportString>studying TargetA.</reportString>
     <allowOpportunisticPrefix>true</allowOpportunisticPrefix>
+    <workGiverDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </workGiverDefs>
+    <interactionDefs>
+      <li>TheMarkedMen_StudyMarkedPrisoner</li>
+    </interactionDefs>
   </JobDef>
 
   <WorkGiverDef>
