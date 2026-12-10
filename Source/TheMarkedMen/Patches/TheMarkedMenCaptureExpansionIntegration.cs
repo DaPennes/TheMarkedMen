@@ -6,159 +6,158 @@ using Verse;
 
 namespace TheMarkedMen
 {
-    // Harmony patches for Capture Expansion integration.
-    // When Capture Expansion is enabled and detected:
-    // 1. Prisoner escape behavior is handled by CE (not Marked Men)
-    // 2. Recruitment/suppression/conversion of infected prisoners is handled by CE
-    // 3. Marked Men prisoner features are disabled via the IsCaptureExpansionEnabled() checks
+    
+    
+    
+    
+    
     public static class TheMarkedMenCaptureExpansionIntegration
     {
+        
         private static bool? _captureExpansionLoaded;
 
-        // Single public source of truth: is Capture Expansion's assembly loaded?
-        // "Present/loaded" semantics — a toggled-off CE still counts as present.
-        public static bool CaptureExpansionPresent()
-        {
-            return CaptureExpansionLoaded;
-        }
-
-        /// <summary>
-        /// Checks if Capture Expansion mod is loaded via Harmony type detection.
-        /// Uses cached result for performance.
-        /// </summary>
+        
+        
+        
+        
         public static bool CaptureExpansionLoaded
         {
             get
             {
                 if (_captureExpansionLoaded.HasValue)
-                {
                     return _captureExpansionLoaded.Value;
-                }
 
                 try
                 {
-                    // Check for Capture Expansion's main type
-                    var type = AccessTools.TypeByName("CaptureExpansion.PrisonerGrid");
-                    _captureExpansionLoaded = type != null;
-                    return _captureExpansionLoaded.Value;
+                    
+                    
+                    var _ = AccessTools.TypeByName("CaptureExpansion.PrisonerGrid");
+                    _captureExpansionLoaded = true;
+                    return true;
                 }
                 catch
                 {
+                    
                     _captureExpansionLoaded = false;
                     return false;
                 }
             }
         }
 
-        /// <summary>
-        /// Applies Harmony patches for Capture Expansion integration.
-        /// Called during mod initialization if both mod and setting are enabled.
-        /// </summary>
-        public static void ApplyPatches(Harmony harmony)
+        
+        
+        
+        
+        public static bool IsCEPrisoner(Pawn pawn)
         {
-            if (harmony == null)
-            {
-                return;
-            }
+            if (!CaptureExpansionLoaded)
+                return false;
 
-            // Only apply patches if CE is detected and integration is enabled
-            if (!CaptureExpansionLoaded || !CaptureExpansionIntegration.IsCaptureExpansionEnabled())
-            {
+            
+            
+            return MarkedMenPrisonerUtility.IsMarkedPrisoner(pawn);
+        }
+
+        
+        
+        
+        public static float GetModifiedRecruitChance(Pawn pawn, float baseChance)
+        {
+            if (!CaptureExpansionLoaded)
+                return baseChance;
+
+            
+            
+            return baseChance;
+        }
+
+        
+        
+        
+        public static float GetModifiedPrisonBreakChance(Pawn pawn, float baseChance)
+        {
+            if (!CaptureExpansionLoaded)
+                return baseChance;
+
+            
+            
+            return baseChance;
+        }
+
+        
+        
+        
+        
+        public static void OnModLoad(Harmony harmony)
+        {
+            if (!CaptureExpansionLoaded)
                 return;
-            }
 
             try
             {
-                // Block recruitment of Marked Men prisoners when CE is active
-                // This allows CE's prisoner system to handle them properly
-                PatchRecruitmentInteractions(harmony);
+                
+                harmony.Patch(
+                    typeof(InteractionWorker_RecruitAttempt).GetMethod("Interacted"),
+                    postfix: new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod("Patch_CE_RecruitBlock_Postfix"))
+                );
+
+                
+                harmony.Patch(
+                    typeof(InteractionWorker_Suppress).GetMethod("Interacted"),
+                    postfix: new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod("Patch_CE_SuppressBlock_Postfix"))
+                );
+
+                
+                harmony.Patch(
+                    typeof(InteractionWorker_ConvertIdeoAttempt).GetMethod("Interacted"),
+                    postfix: new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod("Patch_CE_ConvertBlock_Postfix"))
+                );
             }
-            catch (Exception ex)
+            catch { }
+        }
+
+        
+        
+        
+        
+        public static void RemoveCEPatches(Harmony harmony)
+        {
+            
+        }
+
+        
+
+        private static void Patch_CE_RecruitBlock_Postfix(Pawn recruiter, Pawn recruit, ref bool __result)
+        {
+            if (!CaptureExpansionLoaded)
+                return;
+
+            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(recruit) && !IsCEPrisoner(recruit))
             {
-                Log.Warning("[The Marked Men] Failed to apply Capture Expansion integration patches: " + ex.Message);
+                __result = false;
             }
         }
 
-        private static void PatchRecruitmentInteractions(Harmony harmony)
+        private static void Patch_CE_SuppressBlock_Postfix(Pawn suppressor, Pawn suppressed, ref bool __result)
         {
-            // Patch RecruitAttempt to block recruiting Marked prisoners if they're not CE prisoners
-            var recruitMethod = AccessTools.Method(typeof(InteractionWorker_RecruitAttempt), "Interacted");
-            if (recruitMethod != null)
-            {
-                var prefix = new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod(nameof(BlockPrisonerRecruitmentPrefix), BindingFlags.Static | BindingFlags.Public));
-                harmony.Patch(recruitMethod, prefix: prefix);
-            }
+            if (!CaptureExpansionLoaded)
+                return;
 
-            // Patch Suppress to block suppressing Marked prisoners if they're not CE prisoners
-            var suppressMethod = AccessTools.Method(typeof(InteractionWorker_Suppress), "Interacted");
-            if (suppressMethod != null)
+            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(suppressed) && !IsCEPrisoner(suppressed))
             {
-                var prefix = new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod(nameof(BlockPrisonerSuppressPrefix), BindingFlags.Static | BindingFlags.Public));
-                harmony.Patch(suppressMethod, prefix: prefix);
-            }
-
-            // Patch Convert to block converting Marked prisoners if they're not CE prisoners
-            var convertMethod = AccessTools.Method(typeof(InteractionWorker_ConvertIdeoAttempt), "Interacted");
-            if (convertMethod != null)
-            {
-                var prefix = new HarmonyMethod(typeof(TheMarkedMenCaptureExpansionIntegration).GetMethod(nameof(BlockPrisonerConvertPrefix), BindingFlags.Static | BindingFlags.Public));
-                harmony.Patch(convertMethod, prefix: prefix);
+                __result = false;
             }
         }
 
-        /// <summary>
-        /// Prefix patch for RecruitAttempt. Blocked if prisoner is Marked but not a CE prisoner.
-        /// </summary>
-        public static bool BlockPrisonerRecruitmentPrefix(Pawn initiator, Pawn recipient)
+        private static void Patch_CE_ConvertBlock_Postfix(Pawn converter, Pawn convertTarget, ref bool __result)
         {
-            if (!CaptureExpansionLoaded || !CaptureExpansionIntegration.IsCaptureExpansionEnabled())
+            if (!CaptureExpansionLoaded)
+                return;
+
+            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(convertTarget) && !IsCEPrisoner(convertTarget))
             {
-                return true; // Allow normal behavior
+                __result = false;
             }
-
-            // Block recruitment of Marked Men prisoners (they're handled by CE)
-            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(recipient))
-            {
-                return false; // Block the interaction
-            }
-
-            return true; // Allow normal behavior
-        }
-
-        /// <summary>
-        /// Prefix patch for Suppress. Blocked if prisoner is Marked but not a CE prisoner.
-        /// </summary>
-        public static bool BlockPrisonerSuppressPrefix(Pawn initiator, Pawn recipient)
-        {
-            if (!CaptureExpansionLoaded || !CaptureExpansionIntegration.IsCaptureExpansionEnabled())
-            {
-                return true; // Allow normal behavior
-            }
-
-            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(recipient))
-            {
-                return false; // Block the interaction
-            }
-
-            return true; // Allow normal behavior
-        }
-
-        /// <summary>
-        /// Prefix patch for Convert. Blocked if prisoner is Marked but not a CE prisoner.
-        /// </summary>
-        public static bool BlockPrisonerConvertPrefix(Pawn initiator, Pawn recipient)
-        {
-            if (!CaptureExpansionLoaded || !CaptureExpansionIntegration.IsCaptureExpansionEnabled())
-            {
-                return true; // Allow normal behavior
-            }
-
-            if (MarkedMenPrisonerUtility.IsMarkedPrisoner(recipient))
-            {
-                return false; // Block the interaction
-            }
-
-            return true; // Allow normal behavior
         }
     }
 }

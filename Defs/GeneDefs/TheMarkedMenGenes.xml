@@ -1,5 +1,12 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
+  <!-- ============================================================
+       Gene Definitions for The Marked Men mod
+       Custom genes governing Marked Virus infection, immunity, and traits
+       Required DLC: Biotech
+       ============================================================ -->
+
+  <!-- Grants complete immunity to the Marked Virus. Prevents infection from all Marked Virus exposure and improves immunity gain. -->
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>CA_CrossVirusResistance</defName>
     <label>Marked Virus Immunity</label>
@@ -13,6 +20,7 @@
     </statOffsets>
   </GeneDef>
 
+  <!-- Reduces the chance of contracting the Marked Virus by 75% after direct exposure. -->
   <GeneDef MayRequire="Ludeon.RimWorld.Biotech">
     <defName>CA_MarkedVirusResistanceGene</defName>
     <label>Marked Virus Resistance</label>
@@ -22,4 +30,6 @@
     <biostatCpx>2</biostatCpx>
     <biostatMet>-1</biostatMet>
   </GeneDef>
+
+  <!-- Gene for marked bloodlust is defined in TheMarkedMenPredatorGenes.xml to avoid duplicate DefName -->
 </Defs>

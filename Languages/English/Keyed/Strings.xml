@@ -458,16 +458,6 @@
 
   <MarkedMen_Settings_MarkedPrisoners>Marked prisoners</MarkedMen_Settings_MarkedPrisoners>
   <MarkedMen_Settings_MarkedPrisonersDesc>Controls infection, restraint, self-harm, escape behavior, and cosmetic effects for infected prisoners.</MarkedMen_Settings_MarkedPrisonersDesc>
-  <MarkedMen_Settings_PrisonerSettings>Prisoner settings</MarkedMen_Settings_PrisonerSettings>
-  <MarkedMen_Settings_PrisonerSettingsDesc>Controls infection, restraint, containment, study, self-harm, escape behavior, and cosmetic effects for infected prisoners.</MarkedMen_Settings_PrisonerSettingsDesc>
-  <MarkedMen_Settings_CE_Detected>Capture Expansion detected: {0}</MarkedMen_Settings_CE_Detected>
-  <MarkedMen_Settings_CE_DetectedDesc>Capture Expansion, when present, handles compatible prisoner containment; The Marked Men defers overlapping restraint features to it and keeps its infection, self-harm, and study systems.</MarkedMen_Settings_CE_DetectedDesc>
-  <MarkedMen_Settings_ContainmentBed>Containment bed</MarkedMen_Settings_ContainmentBed>
-  <MarkedMen_Settings_ContainmentBedDesc>Allow building the containment bed, a reinforced bed that only accepts Marked prisoners.</MarkedMen_Settings_ContainmentBedDesc>
-  <MarkedMen_Settings_StudyLoop>Cross containment studies</MarkedMen_Settings_StudyLoop>
-  <MarkedMen_Settings_StudyLoopDesc>Allow wardens to study contained Marked prisoners, advancing the containment research over time and enabling the containment exposure perk once complete.</MarkedMen_Settings_StudyLoopDesc>
-  <MarkedMen_Settings_ContainmentPerkMultiplier>Containment exposure multiplier</MarkedMen_Settings_ContainmentPerkMultiplier>
-  <MarkedMen_Settings_ContainmentPerkMultiplierDesc>Once Cross containment studies are complete, scales the infection exposure a properly contained, restrained Marked prisoner leaks to nearby pawns (lower is safer).</MarkedMen_Settings_ContainmentPerkMultiplierDesc>
   <MarkedMen_Settings_PrisonerInfection>Infect prisoners</MarkedMen_Settings_PrisonerInfection>
   <MarkedMen_Settings_PrisonerInfectionDesc>Allow infected prisoners to spread the Marked Virus to nearby pawns while imprisoned.</MarkedMen_Settings_PrisonerInfectionDesc>
   <MarkedMen_Settings_PrisonerRestraint>Prisoner restraint</MarkedMen_Settings_PrisonerRestraint>
@@ -488,8 +478,6 @@
   <MarkedMen_Settings_prisonerEscapeChanceDesc>Chance per escape check that an infected prisoner attempts to break out.</MarkedMen_Settings_prisonerEscapeChanceDesc>
   <MarkedMen_Settings_PrisonerDebugLogging>Prisoner debug logging</MarkedMen_Settings_PrisonerDebugLogging>
   <MarkedMen_Settings_PrisonerDebugLoggingDesc>Write infected prisoner state changes to the game log. Use only while troubleshooting.</MarkedMen_Settings_PrisonerDebugLoggingDesc>
-  <MarkedMen_Settings_CaptureExpansionIntegration>Capture Expansion integration</MarkedMen_Settings_CaptureExpansionIntegration>
-  <MarkedMen_Settings_CaptureExpansionIntegrationDesc>Automatically disable Marked Men prisoner features when Capture Expansion is enabled. Recommended if you use both mods.</MarkedMen_Settings_CaptureExpansionIntegrationDesc>
 
   <MarkedMen_Settings_RJW_Bridge>RJW integration</MarkedMen_Settings_RJW_Bridge>
   <MarkedMen_Settings_RJW_BridgeDesc>Optional bridge for RimJobWorld. Integration is only active when RJW is installed and both switches below are enabled.</MarkedMen_Settings_RJW_BridgeDesc>

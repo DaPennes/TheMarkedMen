@@ -22,24 +22,4 @@
     <casualInterruptible>false</casualInterruptible>
     <suspendable>false</suspendable>
   </JobDef>
-
-  <JobDef>
-    <defName>TheMarkedMen_RestrainToPlatform</defName>
-    <label>restrain to platform</label>
-    <description>Restrain a prisoner to a restraint platform.</description>
-    <driverClass>TheMarkedMen.JobDriver_RestrainToPlatform</driverClass>
-    <reportString>restraining TargetB to TargetA.</reportString>
-    <casualInterruptible>false</casualInterruptible>
-    <suspendable>false</suspendable>
-  </JobDef>
-
-  <JobDef>
-    <defName>TheMarkedMen_UnrestrainFromPlatform</defName>
-    <label>unrestrain from platform</label>
-    <description>Release a prisoner from a restraint platform.</description>
-    <driverClass>TheMarkedMen.JobDriver_UnrestrainFromPlatform</driverClass>
-    <reportString>unrestraining from TargetA.</reportString>
-    <casualInterruptible>false</casualInterruptible>
-    <suspendable>false</suspendable>
-  </JobDef>
 </Defs>

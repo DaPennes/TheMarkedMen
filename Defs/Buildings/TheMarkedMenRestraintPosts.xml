@@ -1,15 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
   <!-- ============================================================
-       LEGACY POST-STYLE RESTRAINT POSTS (Building_RestraintPost + Comp_RestraintPost)
-       Works on both 1.6 and 1.7. Simple binding: pawn held at post position, takes periodic damage.
-       Platform-style restraints (Building_RestraintPlatform) are version-specific:
-       - 1.7: 1.7/Defs/Buildings/TheMarkedMenRestraintPosts.xml
+       Restraint Post Buildings for The Marked Men mod
+       Placeable posts used to restrain infected pawns / colonists.
+       Each post binds one pawn at a time; see Comp_RestraintPost.
        ============================================================ -->
+
   <ThingDef ParentName="BuildingBase">
     <defName>TheMarkedMen_Crucifix</defName>
     <label>crucifix</label>
-    <description>A crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
+    <description>A  crucifix used to restrain the Marked. A pawn bound to it cannot move or resist, and the restraints grind them down until they die. Select the crucifix and choose a nearby pawn to bind, or select a pawn next to it.</description>
     <thingClass>TheMarkedMen.Building_RestraintPost</thingClass>
     <designationCategory>Structure</designationCategory>
     <uiOrder>5001</uiOrder>
@@ -32,8 +32,8 @@
       <Flammability>1</Flammability>
     </statBases>
     <graphicData>
-      <texPath>Buildings/Crucifix/Crucifix_TMM</texPath>
-      <graphicClass>Graphic_Multi</graphicClass>
+      <texPath>Buildings/Crucifix_TMM</texPath>
+      <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>
     <comps>
@@ -70,7 +70,7 @@
       <Flammability>1</Flammability>
     </statBases>
     <graphicData>
-      <texPath>Buildings/Pole/Pole_TMM_A</texPath>
+      <texPath>Buildings/Pole_TMM</texPath>
       <graphicClass>Graphic_Single</graphicClass>
       <drawSize>(1,1)</drawSize>
     </graphicData>

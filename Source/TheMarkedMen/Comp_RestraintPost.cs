@@ -55,12 +55,6 @@ namespace TheMarkedMen
             pawn.jobs.StartJob(wait, JobCondition.InterruptForced);
         }
 
-        // Public helper for ContainmentUtility.IsContained
-        public bool IsBoundTo(Pawn pawn)
-        {
-            return boundPawn == pawn;
-        }
-
         public override IEnumerable<FloatMenuOption> CompFloatMenuOptions(Pawn selPawn)
         {
             // If Capture Expansion is enabled, disable restraint functionality.
