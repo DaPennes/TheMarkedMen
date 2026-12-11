@@ -82,11 +82,6 @@
     <settlementNameMaker>NamerSettlementPirate</settlementNameMaker>
     <factionIconPath>MapIcons/TheMarkedMenMapIcon</factionIconPath>
     <settlementTexturePath>MapIcons/MarkedVillage/TheMarkedVillage</settlementTexturePath>
-    <colorSpectrum>
-      <li>(1, 1, 1)</li>
-      <li>(1, 1, 1)</li>
-      <li>(1, 1, 1)</li>
-    </colorSpectrum>
     <backstoryFilters>
       <li>
         <categories>
@@ -206,11 +201,6 @@
     <settlementNameMaker>NamerSettlementTribal</settlementNameMaker>
     <factionIconPath>MapIcons/Factions/MarkedMen_Hostile</factionIconPath>
     <settlementTexturePath>MapIcons/Factions/MarkedMen_Hostile</settlementTexturePath>
-    <colorSpectrum>
-      <li>(0.8, 0.1, 0.1)</li>
-      <li>(0.9, 0.2, 0.2)</li>
-      <li>(1.0, 0.3, 0.3)</li>
-    </colorSpectrum>
     <backstoryFilters>
       <li>
         <categories>
@@ -317,15 +307,10 @@
       <li MayRequire="Ludeon.RimWorld.Ideology">Morbid</li>
     </styles>
     <requiredPreceptsOnly>false</requiredPreceptsOnly>
-    <factionNameMaker>NamerFactionFriendly</factionNameMaker>
-    <settlementNameMaker>NamerSettlementFriendly</settlementNameMaker>
+    <factionNameMaker>NamerFactionOutlander</factionNameMaker>
+    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
     <factionIconPath>MapIcons/Factions/MarkedMen_Friendly</factionIconPath>
     <settlementTexturePath>MapIcons/Factions/MarkedMen_Friendly</settlementTexturePath>
-    <colorSpectrum>
-      <li>(0.1, 0.8, 0.1)</li>
-      <li>(0.2, 0.9, 0.2)</li>
-      <li>(0.3, 1.0, 0.3)</li>
-    </colorSpectrum>
     <backstoryFilters>
       <li>
         <categories>
@@ -432,15 +417,10 @@
       <li MayRequire="Ludeon.RimWorld.Ideology">Morbid</li>
     </styles>
     <requiredPreceptsOnly>false</requiredPreceptsOnly>
-    <factionNameMaker>NamerFactionNeutral</factionNameMaker>
-    <settlementNameMaker>NamerSettlementNeutral</settlementNameMaker>
+    <factionNameMaker>NamerFactionOutlander</factionNameMaker>
+    <settlementNameMaker>NamerSettlementOutlander</settlementNameMaker>
     <factionIconPath>MapIcons/Factions/MarkedMen_Neutral</factionIconPath>
     <settlementTexturePath>MapIcons/Factions/MarkedMen_Neutral</settlementTexturePath>
-    <colorSpectrum>
-      <li>(0.8, 0.8, 0.1)</li>
-      <li>(0.9, 0.9, 0.2)</li>
-      <li>(1.0, 1.0, 0.3)</li>
-    </colorSpectrum>
     <backstoryFilters>
       <li>
         <categories>
@@ -499,4 +479,7 @@
     </pawnGroupMakers>
   </FactionDef>
 </Defs>
+
+
+
 
