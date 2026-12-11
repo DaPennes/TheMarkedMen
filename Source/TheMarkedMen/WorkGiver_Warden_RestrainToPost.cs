@@ -6,17 +6,11 @@ namespace TheMarkedMen
 {
     /// <summary>
     /// Warden work: escort a marked prisoner to a free restraint post and bind them.
-    /// Follows the Capture Expansion pattern: warden work targets the PRISONER,
-    /// the post building is derived from it (the warden base scanner only
-    /// hands prisoner/slave pawns to JobOnThing).
     /// </summary>
     public class WorkGiver_Warden_RestrainToPost : WorkGiver_Warden
     {
         public override bool HasJobOnThing(Pawn pawn, Thing t, bool forced)
         {
-            if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
-                return false;
-
             Pawn prisoner = t as Pawn;
             if (!IsEligiblePrisoner(prisoner))
                 return false;
@@ -29,9 +23,6 @@ namespace TheMarkedMen
 
         public override Job JobOnThing(Pawn pawn, Thing t, bool forced)
         {
-            if (CaptureExpansionIntegration.IsCaptureExpansionEnabled())
-                return null;
-
             Pawn prisoner = t as Pawn;
             if (!IsEligiblePrisoner(prisoner))
                 return null;

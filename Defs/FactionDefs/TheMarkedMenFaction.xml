@@ -151,4 +151,352 @@
       </li>
     </pawnGroupMakers>
   </FactionDef>
+
+  <!-- Hostile Marked Men faction: The Butchers -->
+  <FactionDef ParentName="FactionBase">
+    <defName>TheButchersFaction</defName>
+    <label>The Butchers</label>
+    <description>A savage Marked Men faction that views the player as prey. They are driven by the virus and their own ruthless survival instincts, conducting brutal raids and attacks on settlements. They show no mercy and tolerate no interference.</description>
+    <fixedName>The Butchers</fixedName>
+    <pawnSingular>Butcher</pawnSingular>
+    <pawnsPlural>Butchers</pawnsPlural>
+    <leaderTitle>ButcherLord</leaderTitle>
+    <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
+    <humanlikeFaction>true</humanlikeFaction>
+    <permanentEnemy>true</permanentEnemy>
+    <naturalEnemy>true</naturalEnemy>
+    <hostileToFactionlessHumanlikes>true</hostileToFactionlessHumanlikes>
+    <autoFlee>false</autoFlee>
+    <canStageAttacks>true</canStageAttacks>
+    <canUseAvoidGrid>true</canUseAvoidGrid>
+    <canRequestTraders>false</canRequestTraders>
+    <canRequestMilitaryAid>false</canRequestMilitaryAid>
+    <canRequestOrbitalTrader>false</canRequestOrbitalTrader>
+    <canGenerateQuestSites>false</canGenerateQuestSites>
+    <raidsForbidden>false</raidsForbidden>
+    <rescueesCanJoin>false</rescueesCanJoin>
+    <listOrderPriority>-70</listOrderPriority>
+    <settlementGenerationWeight>0.5</settlementGenerationWeight>
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>3</configurationListOrderPriority>
+    <categoryTag>MarkedMen</categoryTag>
+    <techLevel>Neolithic</techLevel>
+    <allowedCultures>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Kriminul</li>
+    </allowedCultures>
+    <fixedIdeo>true</fixedIdeo>
+    <ideoName>The Butcher's Creed</ideoName>
+    <ideoDescription>A brutal creed born from the virus and desperation. The Butchers know no pity, only the hunt. Those who are captured are not spared, and those who flee only delay the inevitable.</ideoDescription>
+    <hiddenIdeo>true</hiddenIdeo>
+    <forcedMemes>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Structure_Ideological</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Cannibal</li>
+    </forcedMemes>
+    <disallowedPrecepts>
+      <li MayRequire="Ludeon.RimWorld.Ideology">ApparelDesired_Strong_Subordinate</li>
+      <li MayRequire="Ludeon.RimWorld.Ideology">ApparelDesired_Soft_Subordinate</li>
+    </disallowedPrecepts>
+    <styles>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Morbid</li>
+    </styles>
+    <requiredPreceptsOnly>true</requiredPreceptsOnly>
+    <factionNameMaker>NamerFactionPirate</factionNameMaker>
+    <settlementNameMaker>NamerSettlementTribal</settlementNameMaker>
+    <factionIconPath>MapIcons/Factions/MarkedMen_Hostile</factionIconPath>
+    <settlementTexturePath>MapIcons/Factions/MarkedMen_Hostile</settlementTexturePath>
+    <colorSpectrum>
+      <li>(0.8, 0.1, 0.1)</li>
+      <li>(0.9, 0.2, 0.2)</li>
+      <li>(1.0, 0.3, 0.3)</li>
+    </colorSpectrum>
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>Pirate</li>
+        </categories>
+      </li>
+      <li>
+        <categories>
+          <li>Tribal</li>
+        </categories>
+        <commonality>0.3</commonality>
+      </li>
+    </backstoryFilters>
+    <allowedArrivalTemperatureRange>-80~80</allowedArrivalTemperatureRange>
+    <basicMemberKind>CA_CrossedCivilian</basicMemberKind>
+    <raidLootMaker>CA_CrossedRaidLootMaker</raidLootMaker>
+    <raidCommonalityFromPointsCurve>
+      <points>
+        <li>(0, 0.5)</li>
+        <li>(200, 0.8)</li>
+        <li>(600, 1.1)</li>
+        <li>(1500, 1.4)</li>
+      </points>
+    </raidCommonalityFromPointsCurve>
+    <raidLootValueFromPointsCurve>
+      <points>
+        <li>(0, 20)</li>
+        <li>(200, 60)</li>
+        <li>(800, 150)</li>
+        <li>(2000, 400)</li>
+      </points>
+    </raidLootValueFromPointsCurve>
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0, 20)</li>
+        <li>(100, 40)</li>
+        <li>(300, 60)</li>
+        <li>(800, 100)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+    <pawnGroupMakers>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+      <li>
+        <kindDef>Settlement</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+    </pawnGroupMakers>
+  </FactionDef>
+
+  <!-- Friendly Marked Men faction: The Brotherhood of the Marked -->
+  <FactionDef ParentName="FactionBase">
+    <defName>TheBrotherhoodFaction</defName>
+    <label>The Brotherhood of the Marked</label>
+    <description>A friendly Marked Men faction that has formed an alliance with the player. They share a common understanding of the virus and work together for mutual survival. They can provide trading opportunities, assistance, and reinforcements when called upon.</description>
+    <fixedName>The Brotherhood of the Marked</fixedName>
+    <pawnSingular>Brother</pawnSingular>
+    <pawnsPlural>Brothers</pawnsPlural>
+    <leaderTitle>BrotherCaptain</leaderTitle>
+    <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
+    <humanlikeFaction>true</humanlikeFaction>
+    <permanentEnemy>false</permanentEnemy>
+    <naturalEnemy>false</naturalEnemy>
+    <hostileToFactionlessHumanlikes>false</hostileToFactionlessHumanlikes>
+    <autoFlee>true</autoFlee>
+    <canStageAttacks>false</canStageAttacks>
+    <canUseAvoidGrid>true</canUseAvoidGrid>
+    <canRequestTraders>true</canRequestTraders>
+    <canRequestMilitaryAid>true</canRequestMilitaryAid>
+    <canRequestOrbitalTrader>true</canRequestOrbitalTrader>
+    <canGenerateQuestSites>true</canGenerateQuestSites>
+    <raidsForbidden>true</raidsForbidden>
+    <rescueesCanJoin>true</rescueesCanJoin>
+    <listOrderPriority>20</listOrderPriority>
+    <settlementGenerationWeight>1.5</settlementGenerationWeight>
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>4</configurationListOrderPriority>
+    <categoryTag>MarkedMen</categoryTag>
+    <techLevel>Industrial</techLevel>
+    <allowedCultures>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Kriminul</li>
+    </allowedCultures>
+    <fixedIdeo>true</fixedIdeo>
+    <ideoName>The Brotherhood's Teachings</ideoName>
+    <ideoDescription>The Brotherhood of the Marked believes that through unity and shared knowledge, the infected can find a place in the world. They honor the mark as a sign of endurance and strength, not shame. Traders and warriors alike fight for a common cause.</ideoDescription>
+    <hiddenIdeo>true</hiddenIdeo>
+    <forcedMemes>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Structure_Ideological</li>
+    </forcedMemes>
+    <disallowedPrecepts>
+      <li MayRequire="Ludeon.RimWorld.Ideology">ApparelDesired_Strong_Subordinate</li>
+    </disallowedPrecepts>
+    <styles>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Morbid</li>
+    </styles>
+    <requiredPreceptsOnly>false</requiredPreceptsOnly>
+    <factionNameMaker>NamerFactionFriendly</factionNameMaker>
+    <settlementNameMaker>NamerSettlementFriendly</settlementNameMaker>
+    <factionIconPath>MapIcons/Factions/MarkedMen_Friendly</factionIconPath>
+    <settlementTexturePath>MapIcons/Factions/MarkedMen_Friendly</settlementTexturePath>
+    <colorSpectrum>
+      <li>(0.1, 0.8, 0.1)</li>
+      <li>(0.2, 0.9, 0.2)</li>
+      <li>(0.3, 1.0, 0.3)</li>
+    </colorSpectrum>
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+      </li>
+      <li>
+        <categories>
+          <li>Ideoligion</li>
+        </categories>
+        <commonality>0.25</commonality>
+      </li>
+    </backstoryFilters>
+    <allowedArrivalTemperatureRange>-80~80</allowedArrivalTemperatureRange>
+    <basicMemberKind>CA_CrossedCivilian</basicMemberKind>
+    <raidLootMaker>CA_CrossedRaidLootMaker</raidLootMaker>
+    <raidCommonalityFromPointsCurve>
+      <points>
+        <li>(0, 0.3)</li>
+        <li>(400, 0.5)</li>
+        <li>(1000, 0.8)</li>
+        <li>(2000, 1.1)</li>
+      </points>
+    </raidCommonalityFromPointsCurve>
+    <raidLootValueFromPointsCurve>
+      <points>
+        <li>(0, 30)</li>
+        <li>(400, 90)</li>
+        <li>(1200, 200)</li>
+        <li>(2500, 450)</li>
+      </points>
+    </raidLootValueFromPointsCurve>
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0, 50)</li>
+        <li>(200, 80)</li>
+        <li>(600, 120)</li>
+        <li>(1500, 200)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+    <pawnGroupMakers>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+      <li>
+        <kindDef>Settlement</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+    </pawnGroupMakers>
+  </FactionDef>
+
+  <!-- Neutral Marked Men faction: The Outcast -->
+  <FactionDef ParentName="FactionBase">
+    <defName>TheOutcastFaction</defName>
+    <label>The Outcast</label>
+    <description>Independent Marked Men factions that maintain neutral relations with the player. They operate their own settlements and make their own choices. Depending on events and interactions, they may become friendly or hostile over time.</description>
+    <fixedName>The Outcast</fixedName>
+    <pawnSingular>Outcast</pawnSingular>
+    <pawnsPlural>Outcasts</pawnsPlural>
+    <leaderTitle>OutcastLeader</leaderTitle>
+    <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
+    <humanlikeFaction>true</humanlikeFaction>
+    <permanentEnemy>false</permanentEnemy>
+    <naturalEnemy>false</naturalEnemy>
+    <hostileToFactionlessHumanlikes>false</hostileToFactionlessHumanlikes>
+    <autoFlee>true</autoFlee>
+    <canStageAttacks>false</canStageAttacks>
+    <canUseAvoidGrid>true</canUseAvoidGrid>
+    <canRequestTraders>true</canRequestTraders>
+    <canRequestMilitaryAid>false</canRequestMilitaryAid>
+    <canRequestOrbitalTrader>false</canRequestOrbitalTrader>
+    <canGenerateQuestSites>true</canGenerateQuestSites>
+    <raidsForbidden>true</raidsForbidden>
+    <rescueesCanJoin>true</rescueesCanJoin>
+    <listOrderPriority>0</listOrderPriority>
+    <settlementGenerationWeight>1</settlementGenerationWeight>
+    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
+    <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
+    <configurationListOrderPriority>4</configurationListOrderPriority>
+    <categoryTag>MarkedMen</categoryTag>
+    <techLevel>Medieval</techLevel>
+    <allowedCultures>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Kriminul</li>
+    </allowedCultures>
+    <fixedIdeo>true</fixedIdeo>
+    <ideoName>The Outcast's Path</ideoName>
+    <ideoDescription>The Outcast have left their original faction and wander the world as independent survivors. They trade when they can, fight when they must, and maintain their own code of honor. Their relationship with the player can shift based on actions and events.</ideoDescription>
+    <hiddenIdeo>true</hiddenIdeo>
+    <forcedMemes>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Structure_Ideological</li>
+    </forcedMemes>
+    <disallowedPrecepts>
+      <li MayRequire="Ludeon.RimWorld.Ideology">ApparelDesired_Strong_Subordinate</li>
+    </disallowedPrecepts>
+    <styles>
+      <li MayRequire="Ludeon.RimWorld.Ideology">Morbid</li>
+    </styles>
+    <requiredPreceptsOnly>false</requiredPreceptsOnly>
+    <factionNameMaker>NamerFactionNeutral</factionNameMaker>
+    <settlementNameMaker>NamerSettlementNeutral</settlementNameMaker>
+    <factionIconPath>MapIcons/Factions/MarkedMen_Neutral</factionIconPath>
+    <settlementTexturePath>MapIcons/Factions/MarkedMen_Neutral</settlementTexturePath>
+    <colorSpectrum>
+      <li>(0.8, 0.8, 0.1)</li>
+      <li>(0.9, 0.9, 0.2)</li>
+      <li>(1.0, 1.0, 0.3)</li>
+    </colorSpectrum>
+    <backstoryFilters>
+      <li>
+        <categories>
+          <li>Outlander</li>
+        </categories>
+      </li>
+      <li>
+        <categories>
+          <li>Ideoligion</li>
+        </categories>
+        <commonality>0.15</commonality>
+      </li>
+    </backstoryFilters>
+    <allowedArrivalTemperatureRange>-80~80</allowedArrivalTemperatureRange>
+    <basicMemberKind>CA_CrossedCivilian</basicMemberKind>
+    <raidLootMaker>CA_CrossedRaidLootMaker</raidLootMaker>
+    <raidCommonalityFromPointsCurve>
+      <points>
+        <li>(0, 0.2)</li>
+        <li>(300, 0.4)</li>
+        <li>(700, 0.6)</li>
+        <li>(1200, 0.9)</li>
+      </points>
+    </raidCommonalityFromPointsCurve>
+    <raidLootValueFromPointsCurve>
+      <points>
+        <li>(0, 25)</li>
+        <li>(300, 50)</li>
+        <li>(800, 100)</li>
+        <li>(1500, 180)</li>
+      </points>
+    </raidLootValueFromPointsCurve>
+    <maxPawnCostPerTotalPointsCurve>
+      <points>
+        <li>(0, 30)</li>
+        <li>(150, 50)</li>
+        <li>(400, 70)</li>
+        <li>(1000, 120)</li>
+      </points>
+    </maxPawnCostPerTotalPointsCurve>
+    <pawnGroupMakers>
+      <li>
+        <kindDef>Combat</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+      <li>
+        <kindDef>Settlement</kindDef>
+        <commonality>100</commonality>
+        <options>
+          <CA_CrossedCivilian>100</CA_CrossedCivilian>
+        </options>
+      </li>
+    </pawnGroupMakers>
+  </FactionDef>
 </Defs>
+

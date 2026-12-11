@@ -121,7 +121,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         }
 
         public bool infectionEnabled = true;
-        public float temporaryAllyDurationDays = 30f;
+        public float temporaryAllyDurationDays = 7f;
         public bool colonistsCanBeInfected = true;
         public bool alliesCanBeInfected = true;
         public bool enemiesCanBeInfected = true;
@@ -533,7 +533,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         {
             get
             {
-                float durationDays = TheMarkedMenMod.Settings?.temporaryAllyDurationDays ?? 30f;
+                float durationDays = TheMarkedMenMod.Settings?.temporaryAllyDurationDays ?? 7f;
                 if (float.IsNaN(durationDays) || float.IsInfinity(durationDays))
                 {
                     durationDays = 30f;
@@ -615,7 +615,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref settingsVersion, "settingsVersion", 0);
             int loadedSettingsVersion = settingsVersion;
             Scribe_Values.Look(ref infectionEnabled, "infectionEnabled", true);
-            Scribe_Values.Look(ref temporaryAllyDurationDays, "temporaryAllyDurationDays", 30f);
+            Scribe_Values.Look(ref temporaryAllyDurationDays, "temporaryAllyDurationDays", 7f);
             Scribe_Values.Look(ref colonistsCanBeInfected, "colonistsCanBeInfected", true);
             Scribe_Values.Look(ref alliesCanBeInfected, "alliesCanBeInfected", true);
             Scribe_Values.Look(ref enemiesCanBeInfected, "enemiesCanBeInfected", true);
@@ -820,7 +820,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             {
                 if (loadedSettingsVersion < 16)
                 {
-                    temporaryAllyDurationDays = 30f;
+                    temporaryAllyDurationDays = 7f;
                 }
 
                 if (loadedSettingsVersion < 3)
@@ -1044,7 +1044,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawCheckbox(listing, "MarkedMen_Settings_InfectColonists".Translate(), ref colonistsCanBeInfected, "MarkedMen_Settings_InfectColonistsDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_InfectAllies".Translate(), ref alliesCanBeInfected, "MarkedMen_Settings_InfectAlliesDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_InfectEnemies".Translate(), ref enemiesCanBeInfected, "MarkedMen_Settings_InfectEnemiesDesc".Translate());
-            DrawFloat(listing, "MarkedMen_Settings_TemporaryAllyDurationDays".Translate(), ref temporaryAllyDurationDays, 1f, 365f, "temporaryAllyDurationDays", "MarkedMen_Settings_TemporaryAllyDurationDaysDesc".Translate());
+            DrawFloat(listing, "MarkedMen_Settings_TemporaryAllyDurationDays".Translate(), ref temporaryAllyDurationDays, 1f, 91f, "temporaryAllyDurationDays", "MarkedMen_Settings_TemporaryAllyDurationDaysDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_VariantsOnlyInRaids".Translate(), ref variantsOnlyInRaids, "MarkedMen_Settings_VariantsOnlyInRaidsDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_LogCompatibilityMods".Translate(), ref verboseCompatibilityLogging, "MarkedMen_Settings_LogCompatibilityModsDesc".Translate());
 
@@ -1819,7 +1819,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         {
             temporaryAllyDurationDays = float.IsNaN(temporaryAllyDurationDays) || float.IsInfinity(temporaryAllyDurationDays)
                 ? 30f
-                : Mathf.Clamp(temporaryAllyDurationDays, 1f, 365f);
+                : Mathf.Clamp(temporaryAllyDurationDays, 1f, 91f);
             markedRaidFrequencyMultiplier = Mathf.Clamp(markedRaidFrequencyMultiplier, MinMarkedRaidFrequencyMultiplier, MaxMarkedRaidFrequencyMultiplier);
             warbandFrequencyMultiplier = Mathf.Clamp(warbandFrequencyMultiplier, 0f, MaxMarkedRaidFrequencyMultiplier);
             hordeFrequencyMultiplier = Mathf.Clamp(hordeFrequencyMultiplier, 0f, MaxMarkedRaidFrequencyMultiplier);
@@ -4944,3 +4944,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         }
     }
 }
+
+
+
+
