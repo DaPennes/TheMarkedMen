@@ -30,4 +30,29 @@
       </subNodes>
     </thinkRoot>
   </ThinkTreeDef>
+
+  <!-- Friendly/Neutral infected think tree: Defensive behavior for friendly/neutral infected.
+       Only engages hostile factions, defends when attacked, doesn't initiate against neutrals. -->
+  <ThinkTreeDef>
+    <defName>CA_FriendlyInfectedThinkTree</defName>
+    <label>Friendly Infected Think Tree</label>
+    <thinkRoot Class="Verse.AI.ThinkNode_Priority">
+      <subNodes>
+        <!-- Only engage hostile factions that are hostile to us -->
+        <li Class="TheMarkedMen.JobGiver_MarkedMenFriendlyTargeting" />
+
+        <!-- Hunt wounded/downed hostile targets preferentially -->
+        <li Class="TheMarkedMen.JobGiver_HuntWounded" />
+
+        <!-- Coordinate defensive pack attacks -->
+        <li Class="TheMarkedMen.JobGiver_FlankTarget" />
+
+        <!-- Take cover if under fire -->
+        <li Class="TheMarkedMen.JobGiver_TakeCover" />
+
+        <!-- Retreat if outgunned -->
+        <li Class="TheMarkedMen.JobGiver_RetreatIfOutgunned" />
+      </subNodes>
+    </thinkRoot>
+  </ThinkTreeDef>
 </Defs>

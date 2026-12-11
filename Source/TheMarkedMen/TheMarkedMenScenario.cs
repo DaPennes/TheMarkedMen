@@ -111,6 +111,25 @@ namespace TheMarkedMen
             factionDef.maxConfigurableAtWorldCreation = suppress ? 0 : originalMaxConfigurableAtWorldCreation;
             factionDef.startingCountAtWorldCreation = suppress ? 0 : originalStartingCountAtWorldCreation;
             factionDef.settlementGenerationWeight = suppress ? 0f : originalSettlementGenerationWeight;
+
+            // Also show/hide the 3 new infected factions based on scenario selection
+            FactionDef butchersFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheButchersFaction");
+            if (butchersFaction != null)
+            {
+                butchersFaction.hidden = suppress;
+            }
+
+            FactionDef brotherhoodFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheBrotherhoodFaction");
+            if (brotherhoodFaction != null)
+            {
+                brotherhoodFaction.hidden = suppress;
+            }
+
+            FactionDef outcastFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheOutcastFaction");
+            if (outcastFaction != null)
+            {
+                outcastFaction.hidden = suppress;
+            }
         }
 
         private void PrepareExistingPlayerStarters()

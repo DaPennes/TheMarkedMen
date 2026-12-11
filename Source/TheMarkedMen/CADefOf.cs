@@ -67,6 +67,7 @@ namespace TheMarkedMen
         private static IncidentDef crossedProbe;
         private static IncidentDef crossedCaravanAmbush;
         private static ThinkTreeDef hunterThinkTree;
+        private static ThinkTreeDef friendlyInfectedThinkTree;
         private static IncidentDef urbanAmbush;
         private static IncidentDef urbanSurvivor;
         private static XenotypeDef markedOne;
@@ -225,6 +226,8 @@ namespace TheMarkedMen
         public static ThoughtDef CA_SuspiciousOfColonists => suspiciousOfColonists ?? (suspiciousOfColonists = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_SuspiciousOfColonists"));
         public static ThoughtDef CA_MercifulKill => mercifulKill ?? (mercifulKill = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MercifulKill"));
         public static ThinkTreeDef HunterThinkTree => hunterThinkTree ?? (hunterThinkTree = DefDatabase<ThinkTreeDef>.GetNamedSilentFail("CA_HunterThinkTree"));
+
+        public static ThinkTreeDef FriendlyInfectedThinkTree => friendlyInfectedThinkTree ?? (friendlyInfectedThinkTree = DefDatabase<ThinkTreeDef>.GetNamedSilentFail("CA_FriendlyInfectedThinkTree"));
         public static ResearchProjectDef MarkedVirusResearch => markedVirusResearch ?? (markedVirusResearch = DefDatabase<ResearchProjectDef>.GetNamedSilentFail("TheMarkedMen_MarkedVirusResearch"));
         public static JobDef DrawBloodJob => drawBloodJob ?? (drawBloodJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_DrawBlood"));
         public static JobDef InjectCureJob => injectCureJob ?? (injectCureJob = DefDatabase<JobDef>.GetNamedSilentFail("TheMarkedMen_InjectCure"));
