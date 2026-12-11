@@ -37,6 +37,9 @@
       <li>CA_CrossedCivilian</li>
     </fixedLeaderKinds>
     <humanlikeFaction>true</humanlikeFaction>
+    <fixedLeaderKinds>
+      <li>CA_CrossedCivilian</li>
+    </fixedLeaderKinds>
     <permanentEnemy>true</permanentEnemy>
     <naturalEnemy>true</naturalEnemy>
     <hostileToFactionlessHumanlikes>true</hostileToFactionlessHumanlikes>
@@ -158,6 +161,9 @@
     <leaderTitle>ButcherLord</leaderTitle>
     <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
     <humanlikeFaction>true</humanlikeFaction>
+    <fixedLeaderKinds>
+      <li>CA_CrossedCivilian</li>
+    </fixedLeaderKinds>
     <permanentEnemy>true</permanentEnemy>
     <naturalEnemy>true</naturalEnemy>
     <hostileToFactionlessHumanlikes>true</hostileToFactionlessHumanlikes>
@@ -270,6 +276,9 @@
     <leaderTitle>BrotherCaptain</leaderTitle>
     <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
     <humanlikeFaction>true</humanlikeFaction>
+    <fixedLeaderKinds>
+      <li>CA_CrossedCivilian</li>
+    </fixedLeaderKinds>
     <permanentEnemy>false</permanentEnemy>
     <naturalEnemy>false</naturalEnemy>
     <hostileToFactionlessHumanlikes>false</hostileToFactionlessHumanlikes>
@@ -380,6 +389,9 @@
     <leaderTitle>OutcastLeader</leaderTitle>
     <leaderForceGenerateNewPawn>false</leaderForceGenerateNewPawn>
     <humanlikeFaction>true</humanlikeFaction>
+    <fixedLeaderKinds>
+      <li>CA_CrossedCivilian</li>
+    </fixedLeaderKinds>
     <permanentEnemy>false</permanentEnemy>
     <naturalEnemy>false</naturalEnemy>
     <hostileToFactionlessHumanlikes>false</hostileToFactionlessHumanlikes>
@@ -479,6 +491,7 @@
     </pawnGroupMakers>
   </FactionDef>
 </Defs>
+
 
 
 
