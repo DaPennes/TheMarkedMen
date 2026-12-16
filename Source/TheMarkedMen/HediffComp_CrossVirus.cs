@@ -6,12 +6,12 @@ namespace TheMarkedMen
 {
     public sealed class HediffCompProperties_CrossVirus : HediffCompProperties
     {
-        public int incubationTicks = 180;
-        public int commonTransformationMinTicks = 180;
-        public int commonTransformationMaxTicks = 480;
+        public int incubationTicks = 720;
+        public int commonTransformationMinTicks = 1200;
+        public int commonTransformationMaxTicks = 2400;
         public float rareSlowProgressionChance = 0.02f;
-        public int rareTransformationMinTicks = 600;
-        public int rareTransformationMaxTicks = 900;
+        public int rareTransformationMinTicks = 2400;
+        public int rareTransformationMaxTicks = 3600;
         public float symptomOnsetFraction = 0.15f;
         public float immunityChance = TheMarkedMenSettings.DefaultImmunitySurvivalChance;
         public float terminalTransformationChance = TheMarkedMenSettings.DefaultTerminalTransformationChance;
@@ -22,7 +22,7 @@ namespace TheMarkedMen
             compClass = typeof(HediffComp_CrossVirus);
         }
     }
-    
+
     public sealed class HediffComp_CrossVirus : HediffComp
     {
         private const int ProgressTickInterval = 250;
@@ -32,15 +32,19 @@ namespace TheMarkedMen
 
         private bool transformed;
         private bool incubationResolved;
+        private bool incubationDelayPassed;
         private int infectionTick = -1;
         private int transformationTicks = -1;
         private int symptomOnsetTicks = -1;
+        private int incubationDelayTicks = -1;
         private int nextProgressTick;
         private int terminalOutcome = TerminalOutcomeUnset;
         private Pawn originalInfector;
         private float apparelResistanceAtExposure;
         private bool sealedApparelAtExposure;
         private float progressionDelayFactor = 1f;
+
+        public bool IncubationDelayPassed => incubationDelayPassed;
 
         private HediffCompProperties_CrossVirus Props => (HediffCompProperties_CrossVirus)props;
 
@@ -83,9 +87,11 @@ namespace TheMarkedMen
         {
             Scribe_Values.Look(ref transformed, "transformed", false);
             Scribe_Values.Look(ref incubationResolved, "incubationResolved", false);
+            Scribe_Values.Look(ref incubationDelayPassed, "incubationDelayPassed", false);
             Scribe_Values.Look(ref infectionTick, "infectionTick", -1);
             Scribe_Values.Look(ref transformationTicks, "transformationTicks", -1);
             Scribe_Values.Look(ref symptomOnsetTicks, "symptomOnsetTicks", -1);
+            Scribe_Values.Look(ref incubationDelayTicks, "incubationDelayTicks", -1);
             Scribe_Values.Look(ref nextProgressTick, "nextProgressTick", 0);
             Scribe_Values.Look(ref terminalOutcome, "terminalOutcome", TerminalOutcomeUnset);
             Scribe_Values.Look(ref apparelResistanceAtExposure, "apparelResistanceAtExposure", 0f);
@@ -162,10 +168,23 @@ namespace TheMarkedMen
             }
 
             nextProgressTick = ticks + ProgressTickInterval;
-            CrossedUtility.EnsureInfectedState(pawn);
 
-            
-            
+
+            if (!incubationDelayPassed)
+            {
+                int delayElapsed = Mathf.Max(0, ticks - infectionTick);
+                if (delayElapsed >= incubationDelayTicks)
+                {
+                    incubationDelayPassed = true;
+                }
+            }
+
+            if (incubationDelayPassed)
+            {
+                CrossedUtility.EnsureInfectedState(pawn);
+            }
+
+
             if (CureUtility.HasPendingCure(pawn))
             {
                 return;
@@ -225,6 +244,12 @@ namespace TheMarkedMen
                 transformationTicks = Mathf.Min(transformationTicks, MaxConfiguredTransformationTicks());
             }
 
+            if (incubationDelayTicks <= 0)
+            {
+                // 420-960 ticks = 7-16 seconds incubation delay before behavior switches
+                incubationDelayTicks = Rand.RangeInclusive(420, 960);
+            }
+
             if (symptomOnsetTicks <= 0 || symptomOnsetTicks > transformationTicks)
             {
                 int onset = Mathf.RoundToInt(transformationTicks * Mathf.Clamp01(Props.symptomOnsetFraction));
@@ -277,10 +302,10 @@ namespace TheMarkedMen
             }
 
             EnsureProgressionTimers(ticks);
-            int elapsed = Mathf.Max(0, ticks - infectionTick);
-            int remaining = Mathf.Max(1, transformationTicks - elapsed);
+            int delayElapsed = Mathf.Max(0, ticks - infectionTick);
+            int remaining = Mathf.Max(1, transformationTicks - delayElapsed);
             float scale = newDelayFactor / Mathf.Max(1f, oldDelayFactor);
-            transformationTicks = Mathf.Max(elapsed + 1, elapsed + Mathf.RoundToInt(remaining * scale));
+            transformationTicks = Mathf.Max(delayElapsed + 1, delayElapsed + Mathf.RoundToInt(remaining * scale));
 
             if (!incubationResolved)
             {
