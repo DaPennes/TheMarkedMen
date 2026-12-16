@@ -47,7 +47,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
     public sealed class TheMarkedMenSettings : ModSettings
     {
-        private const int CurrentSettingsVersion = 22;
+        private const int CurrentSettingsVersion = 23;
         public const float InfectionTransmissionChance = 0.45f;
         public const float DefaultMarkedRaidFrequencyMultiplier = 1f;
         public const float MinMarkedRaidFrequencyMultiplier = 0f;
@@ -134,6 +134,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public bool verboseCompatibilityLogging;
         public bool rjwAutoEnableWhenInstalled = true;
         public bool rjwIntegrationEnabled = true;
+        public float rjwIntercourseIntensity = 1.5f;
+        public bool traumaMoodEnabled = true;
+        public bool markedGriefEnabled = true;
+        public bool corpseDefilementEnabled = true;
         public bool scheduledWarbandsEnabled = true;
         public bool scheduledHordesEnabled = true;
         public bool scoutingProbesEnabled = true;
@@ -628,6 +632,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref verboseCompatibilityLogging, "verboseCompatibilityLogging", false);
             Scribe_Values.Look(ref rjwAutoEnableWhenInstalled, "rjwAutoEnableWhenInstalled", true);
             Scribe_Values.Look(ref rjwIntegrationEnabled, "rjwIntegrationEnabled", true);
+            Scribe_Values.Look(ref rjwIntercourseIntensity, "rjwIntercourseIntensity", 1.5f);
+            Scribe_Values.Look(ref traumaMoodEnabled, "traumaMoodEnabled", true);
+            Scribe_Values.Look(ref markedGriefEnabled, "markedGriefEnabled", true);
+            Scribe_Values.Look(ref corpseDefilementEnabled, "corpseDefilementEnabled", true);
             Scribe_Values.Look(ref scheduledWarbandsEnabled, "scheduledWarbandsEnabled", true);
             Scribe_Values.Look(ref scheduledHordesEnabled, "scheduledHordesEnabled", true);
             Scribe_Values.Look(ref scoutingProbesEnabled, "scoutingProbesEnabled", true);
@@ -849,7 +857,13 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     markedRaidFrequencyMultiplier = DefaultMarkedRaidFrequencyMultiplier;
                 }
 
-                if (loadedSettingsVersion < 7)
+                if (loadedSettingsVersion < 23)
+                {
+                    rjwIntercourseIntensity = 1.5f;
+                    traumaMoodEnabled = true;
+                    markedGriefEnabled = true;
+                    corpseDefilementEnabled = true;
+                }
                 {
                     scheduledWarbandsEnabled = true;
                     scheduledHordesEnabled = true;
@@ -1285,6 +1299,16 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawCheckbox(listing, "MarkedMen_Settings_RJW_AutoEnable".Translate(), ref rjwAutoEnableWhenInstalled, "MarkedMen_Settings_RJW_AutoEnableDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_RJW_Enable".Translate(), ref rjwIntegrationEnabled, "MarkedMen_Settings_RJW_EnableDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_rjwExposureChance".Translate(), ref rjwExposureChance, 0f, 1f, "rjwExposureChance", "MarkedMen_Settings_rjwExposureChanceDesc".Translate());
+            DrawFloat(listing, "MarkedMen_Settings_rjwIntercourseIntensity".Translate(), ref rjwIntercourseIntensity, 0.5f, 3f, "rjwIntercourseIntensity", "MarkedMen_Settings_rjwIntercourseIntensityDesc".Translate());
+            DrawTraumaAndGriefSettings(listing);
+        }
+
+        private void DrawTraumaAndGriefSettings(Listing_Standard listing)
+        {
+            DrawSectionHeader(listing, "MarkedMen_Settings_TraumaAndGrief".Translate(), "MarkedMen_Settings_TraumaAndGriefDesc".Translate());
+            DrawCheckbox(listing, "MarkedMen_Settings_traumaMoodEnabled".Translate(), ref traumaMoodEnabled, "MarkedMen_Settings_traumaMoodEnabledDesc".Translate());
+            DrawCheckbox(listing, "MarkedMen_Settings_markedGriefEnabled".Translate(), ref markedGriefEnabled, "MarkedMen_Settings_markedGriefEnabledDesc".Translate());
+            DrawCheckbox(listing, "MarkedMen_Settings_corpseDefilementEnabled".Translate(), ref corpseDefilementEnabled, "MarkedMen_Settings_corpseDefilementEnabledDesc".Translate());
         }
 
         public static float ApplyRaidPointSettings(float points)
@@ -1868,6 +1892,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             maximumAlphasPerRaid = Mathf.Clamp(maximumAlphasPerRaid, 0, 99);
             bloodExposureChance = Mathf.Clamp01(bloodExposureChance);
             rjwExposureChance = Mathf.Clamp01(rjwExposureChance);
+            rjwIntercourseIntensity = Mathf.Clamp(rjwIntercourseIntensity, 0.5f, 3f);
             infectedAssaultExposureChance = Mathf.Clamp01(infectedAssaultExposureChance);
             closeContactExposureChance = Mathf.Clamp01(closeContactExposureChance);
             biteInfectionChance = Mathf.Clamp01(biteInfectionChance);
@@ -2586,6 +2611,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             
             
             TryRunPeriodicMaintenance(ticks);
+            CrossedTraumaUtility.CheckForStaleSessions(ticks);
 
             if (ticks >= nextReanimationProcessTick)
             {
@@ -3007,16 +3033,19 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             int spawnedCount = spawnedPawns == null ? 0 : spawnedPawns.Count;
             AddIncident("Marked Men warband detected. Wave " + totalCrossedRaidsStarted + ", " + spawnedCount + " infected, combat pressure " + points.ToString("F0") + ".");
             BeginOrExtendActiveRaid(map, spawnedPawns, points);
+            CrossedTraumaUtility.NotifyMarkedMenSeen(map, spawnedCount, points);
         }
 
         public void NotifyHordeLaunched(int count, float points)
         {
             AddIncident("Marked Men horde reached the colony: " + count + " infected, threat pressure " + points.ToString("F0") + ".");
+            CrossedTraumaUtility.NotifyMarkedMenSeen(Find.CurrentMap, count, points);
         }
 
         public void NotifyProbeLaunched(int count, float points)
         {
             AddIncident("Marked Men scouting pack reached the colony: " + count + " infected, threat pressure " + points.ToString("F0") + ".");
+            CrossedTraumaUtility.NotifyMarkedMenSeen(Find.CurrentMap, count, points);
         }
 
         public float CalculateEscalatedRaidPoints(float points)
@@ -3145,6 +3174,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                 AddIncident("Marked Men raid wave " + totalCrossedRaidsStarted + " ended with no standing colony survivors.");
             }
 
+            CrossedTraumaUtility.NotifyEncounterEnd(activeRaidMap);
             ClearActiveRaid();
         }
 

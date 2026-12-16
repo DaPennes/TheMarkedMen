@@ -19,9 +19,9 @@ namespace TheMarkedMen
         private const string RjwRapeEnemyJobDefName = "RapeEnemy";
         private const string RjwReceiverRapedJobDefName = "GettinRaped";
         private const float MinimumAdultAgeYears = 18f;
-        private const float InfectedForcedIntercourseChance = 0.75f;
+        private const float BaseInfectedForcedIntercourseChance = 0.75f;
+        private const int BaseForcedIntercourseRetryCooldownTicks = 300;
         private const int DefaultRjwMaxPartnersPerTarget = 6;
-        private const int ForcedIntercourseRetryCooldownTicks = 300;
         private const string WaitDownedJobDefName = "Wait_Downed";
 
         private static bool patchAttempted;
@@ -40,6 +40,10 @@ namespace TheMarkedMen
         public static bool Active => patchApplied && TheMarkedMenMod.Settings?.rjwIntegrationEnabled == true;
 
         private static bool IntercourseJobsEnabled => TheMarkedMenMod.Settings?.rjwIntegrationEnabled == true && IsRjwLoaded();
+
+        private static float InfectedForcedIntercourseChance => Mathf.Clamp01(BaseInfectedForcedIntercourseChance * (TheMarkedMenMod.Settings?.rjwIntercourseIntensity ?? 1f));
+
+        private static int ForcedIntercourseRetryCooldownTicks => Mathf.Max(60, (int)(BaseForcedIntercourseRetryCooldownTicks / (TheMarkedMenMod.Settings?.rjwIntercourseIntensity ?? 1f)));
 
         public static void Apply(Harmony harmony)
         {

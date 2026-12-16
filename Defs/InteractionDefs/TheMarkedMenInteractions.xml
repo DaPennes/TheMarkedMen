@@ -379,4 +379,23 @@
     </logRulesInitiator>
   </InteractionDef>
 
+  <!-- Corpse Defilement: The infected defile a fresh corpse within sight of a
+       witness, taunting them about what the body has become. Triggered by
+       CrossedGriefUtility when an infected kill is witnessed; the witness
+       gains CA_MarkedWitnessedDefilement. -->
+  <InteractionDef>
+    <defName>CA_CrossedCorpseDefilement</defName>
+    <label>corpse defilement</label>
+    <workerClass>TheMarkedMen.InteractionWorker_CrossedSocial</workerClass>
+    <symbol>Things/Mote/SpeechSymbols/Insult</symbol>
+    <socialFightBaseChance>0.05</socialFightBaseChance>
+    <logRulesInitiator>
+      <include><li>CA_CrossedSpeechCorpseDefilement</li></include>
+      <rulesStrings>
+        <li>r_logentry->[INITIATOR_nameDef] stood over the fresh corpse and spoke to [RECIPIENT_nameDef].</li>
+        <li>r_logentry->[INITIATOR_nameDef] turned the dead one's face toward [RECIPIENT_nameDef] and laughed.</li>
+      </rulesStrings>
+    </logRulesInitiator>
+  </InteractionDef>
+
 </Defs>

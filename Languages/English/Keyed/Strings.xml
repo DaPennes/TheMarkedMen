@@ -533,4 +533,21 @@
   <TheMarkedMen_MessageRefugeeAccepted>{0} has joined the colony.</TheMarkedMen_MessageRefugeeAccepted>
   <TheMarkedMen_MessageRefugeeRejected>{0} has been turned away and will leave the map soon.</TheMarkedMen_MessageRefugeeRejected>
   <TheMarkedMen_MessageRefugeeLeft>{0} has left the map.</TheMarkedMen_MessageRefugeeLeft>
+  <MarkedMen_Settings_rjwIntercourseIntensity>RJW intercourse intensity</MarkedMen_Settings_rjwIntercourseIntensity>
+  <MarkedMen_Settings_rjwIntercourseIntensityDesc>Multiplier for infected pawns' RJW forced-intercourse chance. 1.5 = 50% more frequent than base. 0.5 = half as frequent. 3.0 = three times as frequent.</MarkedMen_Settings_rjwIntercourseIntensityDesc>
+  <MarkedMen_Settings_traumaMoodEnabled>Enable trauma mood debuffs</MarkedMen_Settings_traumaMoodEnabled>
+  <MarkedMen_Settings_traumaMoodEnabledDesc>When Marked Men appear, colonists who witness or become aware of them will receive lasting negative mood debuffs based on encounter severity. The debuffs persist after the raid ends.</MarkedMen_Settings_traumaMoodEnabledDesc>
+  <MarkedMen_Settings_markedGriefEnabled>Enable Marked grief on relationships</MarkedMen_Settings_markedGriefEnabled>
+  <MarkedMen_Settings_markedGriefEnabledDesc>When a colonist loses someone with a meaningful relationship to the Marked Men, they receive a grief debuff based on the relationship. Deaths caused by the Marked Men have additional impact.</MarkedMen_Settings_markedGriefEnabledDesc>
+  <MarkedMen_Settings_corpseDefilementEnabled>Enable corpse defilement interactions</MarkedMen_Settings_corpseDefilementEnabled>
+  <MarkedMen_Settings_corpseDefilementEnabledDesc>Infected pawns may taunt nearby colonists about fresh corpses, granting a witnessing trauma thought. This is RJW-independent horror flavor.</MarkedMen_Settings_corpseDefilementEnabledDesc>
+
+  <CA_MarkedRaidTrauma>survived a Marked Men raid</CA_MarkedRaidTrauma>
+  <CA_MarkedRaidTraumaSevere>lost colonists to the Marked Men</CA_MarkedRaidTraumaSevere>
+  <CA_MarkedRaidTraumaDevastating>the Marked Men broke the colony</CA_MarkedRaidTraumaDevastating>
+  <CA_MarkedGriefLovedOne>lost someone I loved</CA_MarkedGriefLovedOne>
+  <CA_MarkedGriefFellowLost>lost a friend to the colony's sorrow</CA_MarkedGriefFellowLost>
+  <CA_MarkedKilledByTheMarked>killed by the Marked</CA_MarkedKilledByTheMarked>
+  <CA_MarkedWitnessedDefilement>watched the Marked desecrate a corpse</CA_MarkedWitnessedDefilement>
+
 </LanguageData>

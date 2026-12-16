@@ -451,6 +451,12 @@ namespace TheMarkedMen
                     result.Add(CADefOf.CA_CrossedSpeechPackAnnouncement);
             }
 
+            else if (interactionDef == CADefOf.CrossedCorpseDefilement)
+            {
+                if (CADefOf.CA_CrossedSpeechCorpseDefilement != null)
+                    result.Add(CADefOf.CA_CrossedSpeechCorpseDefilement);
+            }
+
             return result;
         }
 
@@ -604,6 +610,105 @@ namespace TheMarkedMen
         {
             return pawn.Faction == Faction.OfPlayer || pawn.HostFaction == Faction.OfPlayer || pawn.IsColonistPlayerControlled || pawn.IsPrisonerOfColony || pawn.IsSlaveOfColony;
         }
+
+        public static void TryDefileCorpse(Pawn corpse, Pawn killer)
+        {
+            if (corpse == null || killer == null || !TheMarkedMenMod.Settings?.corpseDefilementEnabled == true)
+            {
+                return;
+            }
+
+            if (!CrossedUtility.IsInfectedPawn(killer))
+            {
+                return;
+            }
+
+            int currentTick = Find.TickManager?.TicksGame ?? 0;
+            if (!nextDefilementAttemptTickByCorpseId.TryGetValue(corpse.thingIDNumber, out int nextTick) || currentTick >= nextTick)
+            {
+                nextDefilementAttemptTickByCorpseId[corpse.thingIDNumber] = currentTick + DefilementRetryCooldownTicks;
+            }
+            else
+            {
+                return;
+            }
+
+            Map map = corpse.Map;
+            if (map == null)
+            {
+                return;
+            }
+
+            Pawn witness = FindBestWitness(killer, corpse, map);
+            if (witness == null)
+            {
+                return;
+            }
+
+            InteractionDef interactionDef = CADefOf.CrossedCorpseDefilement;
+            if (interactionDef == null)
+            {
+                return;
+            }
+
+            TriggerInteraction(killer, witness, interactionDef);
+
+            ThoughtDef traumaDef = CADefOf.MarkedWitnessedDefilement;
+            if (traumaDef != null)
+            {
+                var memories = witness.needs?.mood?.thoughts?.memories;
+                if (memories != null && memories.GetFirstMemoryOfDef(traumaDef) == null)
+                {
+                    memories.TryGainMemoryFast(traumaDef);
+                }
+            }
+        }
+
+        private static readonly Dictionary<int, int> nextDefilementAttemptTickByCorpseId = new Dictionary<int, int>();
+        private const int DefilementRetryCooldownTicks = 300;
+
+        private static Pawn FindBestWitness(Pawn killer, Pawn corpse, Map map)
+        {
+            IReadOnlyList<Pawn> candidates = map.mapPawns?.FreeColonistsSpawned;
+            if (candidates == null)
+            {
+                return null;
+            }
+
+            Pawn best = null;
+            float bestScore = float.MinValue;
+            IntVec3 corpsePos = corpse.Position;
+
+            for (int i = 0; i < candidates.Count; i++)
+            {
+                Pawn candidate = candidates[i];
+                if (candidate == null || candidate.Dead || candidate.Downed || !candidate.Awake())
+                {
+                    continue;
+                }
+
+                if (candidate == killer)
+                {
+                    continue;
+                }
+
+                float distSq = candidate.Position.DistanceToSquared(corpsePos);
+                if (distSq > 225f)
+                {
+                    continue;
+                }
+
+                float score = 1000f - distSq;
+                if (score > bestScore)
+                {
+                    best = candidate;
+                    bestScore = score;
+                }
+            }
+
+            return best;
+        }
+
     }
 
     public class InteractionWorker_CrossedSocial : InteractionWorker

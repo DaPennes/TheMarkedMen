@@ -142,6 +142,17 @@ namespace TheMarkedMen
             {
                 CrossedUtility.NotifyBloodlustKill(killer, __instance);
             }
+
+            if (__instance?.Map != null && CrossedUtility.IsInfectedPawn(__instance))
+            {
+                CrossedTraumaUtility.NotifyCasualty(__instance.Map);
+            }
+            CrossedGriefUtility.NotifyDeath(__instance, killer);
+
+            if (killer != null && __instance != null && TheMarkedMenMod.Settings?.corpseDefilementEnabled == true)
+            {
+                CrossedSocialUtility.TryDefileCorpse(__instance, killer);
+            }
         }
     }
 

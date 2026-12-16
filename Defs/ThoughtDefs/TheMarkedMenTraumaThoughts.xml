@@ -1,0 +1,137 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <!-- ============================================================
+       Trauma and grief thoughts for The Marked Men mod.
+       Encountering the Marked Men leaves lasting psychological
+       scars on survivors, and losing someone to them cuts deeper
+       than an ordinary death.
+       ============================================================ -->
+
+  <!-- Survived a Marked Men encounter. Mild, long shadow. -->
+  <ThoughtDef>
+    <defName>CA_MarkedRaidTrauma</defName>
+    <durationDays>6</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>survived a Marked Men raid</label>
+        <description>The Marked Men came into this place. They always come back. The memory of their footsteps will not fade.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- A hard-fought encounter with casualties among the colonists. -->
+  <ThoughtDef>
+    <defName>CA_MarkedRaidTraumaSevere</defName>
+    <durationDays>10</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>lost colonists to the Marked Men</label>
+        <description>I will never forget the sound of them taking people. The ones they took never came back the same.</description>
+        <baseMoodEffect>-12</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- The encounter broke the colony. Devastating, longest-lasting. -->
+  <ThoughtDef>
+    <defName>CA_MarkedRaidTraumaDevastating</defName>
+    <durationDays>14</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>the Marked Men broke the colony</label>
+        <description>What they did here, we do not speak of. Some doors stay closed now. Some names are not said aloud.</description>
+        <baseMoodEffect>-20</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Grief: a loved one died. -->
+  <ThoughtDef>
+    <defName>CA_MarkedGriefLovedOne</defName>
+    <durationDays>20</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.8</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>lost someone I loved</label>
+        <description>The room where they used to be still feels wrong. I keep expecting to hear them.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Grief: a fellow colonist, meaningful but not family/spouse. -->
+  <ThoughtDef>
+    <defName>CA_MarkedGriefFellowLost</defName>
+    <durationDays>12</durationDays>
+    <stackLimit>3</stackLimit>
+    <stackedEffectMultiplier>0.8</stackedEffectMultiplier>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>lost a friend to the colony's sorrow</label>
+        <description>There will be too few of us from now on. The silence where they used to be is loud.</description>
+        <baseMoodEffect>-8</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- The death was caused by the Marked Men themselves. -->
+  <ThoughtDef>
+    <defName>CA_MarkedKilledByTheMarked</defName>
+    <durationDays>10</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>killed by the Marked</label>
+        <description>They didn't just die. They were taken. What the Marked Men leave behind is never just a body.</description>
+        <baseMoodEffect>-5</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+
+  <!-- Watched an infected defile a fresh corpse. -->
+  <ThoughtDef>
+    <defName>CA_MarkedWitnessedDefilement</defName>
+    <durationDays>10</durationDays>
+    <stackLimit>1</stackLimit>
+    <developmentalStageFilter>Adult</developmentalStageFilter>
+    <nullifyingHediffs>
+      <li MayRequire="Ludeon.RimWorld.Anomaly">Inhumanized</li>
+    </nullifyingHediffs>
+    <stages>
+      <li>
+        <label>watched the Marked desecrate a corpse</label>
+        <description>They did not just kill them. They made the death into something else. I saw, and I cannot unsee it.</description>
+        <baseMoodEffect>-15</baseMoodEffect>
+      </li>
+    </stages>
+  </ThoughtDef>
+</Defs>

@@ -152,6 +152,16 @@ namespace TheMarkedMen
         public static HediffDef Panic => panic ?? (panic = DefDatabase<HediffDef>.GetNamedSilentFail("CA_CrossedPanic"));
         public static HediffDef PsychicAura => psychicAura ?? (psychicAura = DefDatabase<HediffDef>.GetNamedSilentFail("CA_PsychicAura"));
         public static ThoughtDef CrossedSocialTerror => crossedSocialTerror ?? (crossedSocialTerror = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_CrossedSocialTerror"));
+        private static RulePackDef crossedSpeechCorpseDefilement;
+        private static InteractionDef crossedCorpseDefilement;
+        private static ThoughtDef markedRaidTrauma;
+        private static ThoughtDef markedRaidTraumaSevere;
+        private static ThoughtDef markedRaidTraumaDevastating;
+        private static ThoughtDef markedGriefLovedOne;
+        private static ThoughtDef markedGriefFellowLost;
+        private static ThoughtDef markedKilledByTheMarked;
+        private static ThoughtDef markedWitnessedDefilement;
+
         public static ThoughtDef CA_WitnessedCrossedTransformation => witnessedCrossedTransformation ?? (witnessedCrossedTransformation = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_WitnessedCrossedTransformation"));
         public static FactionDef CrossedFaction => crossedFaction ?? (crossedFaction = DefDatabase<FactionDef>.GetNamedSilentFail("CA_CrossedFaction"));
         public static InteractionDef CrossedPredatoryTaunt => crossedPredatoryTaunt ?? (crossedPredatoryTaunt = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedPredatoryTaunt"));
@@ -164,6 +174,7 @@ namespace TheMarkedMen
         public static InteractionDef CrossedGroupCoordination => crossedGroupCoordination ?? (crossedGroupCoordination = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedGroupCoordination"));
         public static InteractionDef CrossedCompanionMockery => crossedCompanionMockery ?? (crossedCompanionMockery = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedCompanionMockery"));
         public static InteractionDef CrossedPackAnnouncement => crossedPackAnnouncement ?? (crossedPackAnnouncement = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedPackAnnouncement"));
+        public static InteractionDef CrossedCorpseDefilement => crossedCorpseDefilement ?? (crossedCorpseDefilement = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedCorpseDefilement"));
         public static PawnKindDef CrossedCivilian => crossedCivilian ?? (crossedCivilian = DefDatabase<PawnKindDef>.GetNamedSilentFail("CA_CrossedCivilian"));
         public static PawnKindDef CrossedScout => crossedScout ?? (crossedScout = DefDatabase<PawnKindDef>.GetNamedSilentFail("CA_CrossedScout"));
         public static PawnKindDef CrossedHunter => crossedHunter ?? (crossedHunter = DefDatabase<PawnKindDef>.GetNamedSilentFail("CA_CrossedHunter"));
@@ -225,6 +236,14 @@ namespace TheMarkedMen
         public static ThoughtDef CA_LovedOneTurned => lovedOneTurned ?? (lovedOneTurned = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_LovedOneTurned"));
         public static ThoughtDef CA_SuspiciousOfColonists => suspiciousOfColonists ?? (suspiciousOfColonists = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_SuspiciousOfColonists"));
         public static ThoughtDef CA_MercifulKill => mercifulKill ?? (mercifulKill = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MercifulKill"));
+        public static ThoughtDef MarkedRaidTrauma => markedRaidTrauma ?? (markedRaidTrauma = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedRaidTrauma"));
+        public static ThoughtDef MarkedRaidTraumaSevere => markedRaidTraumaSevere ?? (markedRaidTraumaSevere = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedRaidTraumaSevere"));
+        public static ThoughtDef MarkedRaidTraumaDevastating => markedRaidTraumaDevastating ?? (markedRaidTraumaDevastating = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedRaidTraumaDevastating"));
+        public static ThoughtDef MarkedGriefLovedOne => markedGriefLovedOne ?? (markedGriefLovedOne = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedGriefLovedOne"));
+        public static ThoughtDef MarkedGriefFellowLost => markedGriefFellowLost ?? (markedGriefFellowLost = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedGriefFellowLost"));
+        public static ThoughtDef MarkedKilledByTheMarked => markedKilledByTheMarked ?? (markedKilledByTheMarked = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedKilledByTheMarked"));
+        public static ThoughtDef MarkedWitnessedDefilement => markedWitnessedDefilement ?? (markedWitnessedDefilement = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_MarkedWitnessedDefilement"));
+        public static RulePackDef CA_CrossedSpeechCorpseDefilement => crossedSpeechCorpseDefilement ?? (crossedSpeechCorpseDefilement = DefDatabase<RulePackDef>.GetNamedSilentFail("CA_CrossedSpeechCorpseDefilement"));
         public static ThinkTreeDef HunterThinkTree => hunterThinkTree ?? (hunterThinkTree = DefDatabase<ThinkTreeDef>.GetNamedSilentFail("CA_HunterThinkTree"));
 
         public static ThinkTreeDef FriendlyInfectedThinkTree => friendlyInfectedThinkTree ?? (friendlyInfectedThinkTree = DefDatabase<ThinkTreeDef>.GetNamedSilentFail("CA_FriendlyInfectedThinkTree"));

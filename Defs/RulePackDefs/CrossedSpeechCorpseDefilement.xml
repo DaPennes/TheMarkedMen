@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Defs>
+  <RulePackDef>
+    <defName>CA_CrossedSpeechCorpseDefilement</defName>
+    <rulePack>
+      <rulesStrings>
+        <li>text->we are keeping [TARGET_nameDef]'s skin warm for now</li>
+        <li>text->the meat is best when the fear is still in it</li>
+        <li>text->no one will bury [TARGET_nameDef]. we found a use for the body</li>
+        <li>text->we are counting the breaths left in [TARGET_nameDef], just in case</li>
+        <li>text->[TARGET_nameDef] will not be crying out when we are done</li>
+        <li>text->we are marking [TARGET_nameDef] with the rest of the pack's names</li>
+        <li>text->flesh remembers what it was afraid of. we are tasting that memory</li>
+        <li>text->the eyes are open. that is convenient</li>
+        <li>text->we are folding [TARGET_nameDef] into a shape the wind likes</li>
+        <li>text->nothing is wasted now, not even this</li>
+      </rulesStrings>
+    </rulePack>
+  </RulePackDef>
+</Defs>
