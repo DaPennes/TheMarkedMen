@@ -22,6 +22,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Settings = GetSettings<TheMarkedMenSettings>();
             Harmony harmony = new Harmony("edria.themarkedmen");
             harmony.PatchAll(Assembly.GetExecutingAssembly());
+            CrossedOptionalHarmonyPatches.Apply(harmony);
             TheMarkedMenVehicleFrameworkCompatibility.ApplyPatches(harmony);
             LongEventHandler.ExecuteWhenFinished(() => Settings?.AutoEnableRjwIntegrationIfInstalled());
             LongEventHandler.ExecuteWhenFinished(CrossedCompatibility.LogDetectedMods);
@@ -1003,12 +1004,14 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
         public bool AutoEnableRjwIntegrationIfInstalled()
         {
-            if (!rjwAutoEnableWhenInstalled)
+            if (!rjwAutoEnableWhenInstalled || !TheMarkedMenRjwCompatibility.IsRjwLoaded())
             {
                 return false;
             }
 
-            return false;
+            bool changed = !rjwIntegrationEnabled;
+            rjwIntegrationEnabled = true;
+            return changed;
         }
 
         public void DoWindowContents(Rect inRect)
@@ -1278,7 +1281,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawCheckbox(listing, "MarkedMen_Settings_PrisonerDebugLogging".Translate(), ref prisonerDebugLogging, "MarkedMen_Settings_PrisonerDebugLoggingDesc".Translate());
 
             DrawSectionHeader(listing, "MarkedMen_Settings_RJW_Bridge".Translate(), "MarkedMen_Settings_RJW_BridgeDesc".Translate());
-            DrawHelp(listing, "MarkedMen_Settings_RJW_Detected".Translate("No"));
+            DrawHelp(listing, "MarkedMen_Settings_RJW_Detected".Translate(TheMarkedMenRjwCompatibility.IsRjwLoaded() ? "Yes" : "No"));
             DrawCheckbox(listing, "MarkedMen_Settings_RJW_AutoEnable".Translate(), ref rjwAutoEnableWhenInstalled, "MarkedMen_Settings_RJW_AutoEnableDesc".Translate());
             DrawCheckbox(listing, "MarkedMen_Settings_RJW_Enable".Translate(), ref rjwIntegrationEnabled, "MarkedMen_Settings_RJW_EnableDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_rjwExposureChance".Translate(), ref rjwExposureChance, 0f, 1f, "rjwExposureChance", "MarkedMen_Settings_rjwExposureChanceDesc".Translate());

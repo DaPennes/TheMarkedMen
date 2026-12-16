@@ -110,9 +110,9 @@ namespace TheMarkedMen
                 CrossedUtility.EnsureCrossedPyromaniacMolotov(pawn);
             }
 
-            if (!pyromaniac)
+            if (!pyromaniac && TheMarkedMenRjwCompatibility.TryStartBestInfectedIntercourseJob(pawn, true))
             {
-                
+                return true;
             }
 
             JobDef currentJobDef = pawn.CurJob?.def;
@@ -300,9 +300,9 @@ namespace TheMarkedMen
                 CrossedUtility.EnsureCrossedPyromaniacMolotov(pawn);
             }
 
-            if (!pyromaniac && allowRjwJob)
+            if (!pyromaniac && allowRjwJob && TheMarkedMenRjwCompatibility.TryStartBestInfectedIntercourseJob(pawn, forceCurrentJob))
             {
-                
+                return true;
             }
 
             Pawn target = FindBestNonInfectedPawnTarget(pawn);
@@ -418,7 +418,7 @@ namespace TheMarkedMen
             Job job = JobMaker.MakeJob(JobDefOf.AttackMelee, target);
             job.expiryInterval = TacticalJobExpiryTicks;
             job.checkOverrideOnExpire = true;
-            job.killIncappedTarget = true; 
+            job.killIncappedTarget = !(target is Pawn attackPawnTarget && TheMarkedMenRjwCompatibility.ShouldKeepIncapacitatedTargetForIntercourse(pawn, attackPawnTarget)); 
             job.canBashDoors = TheMarkedMenSettings.DoorTargetingEnabled;
             job.canBashFences = true;
             job.attackDoorIfTargetLost = TheMarkedMenSettings.DoorTargetingEnabled;
@@ -460,7 +460,7 @@ namespace TheMarkedMen
                 attackJob.verbToUse = verb;
                 attackJob.expiryInterval = TacticalJobExpiryTicks;
                 attackJob.checkOverrideOnExpire = true;
-                attackJob.killIncappedTarget = true; 
+                attackJob.killIncappedTarget = !(target is Pawn attackPawnTarget && TheMarkedMenRjwCompatibility.ShouldKeepIncapacitatedTargetForIntercourse(pawn, attackPawnTarget)); 
                 attackJob.canBashDoors = TheMarkedMenSettings.DoorTargetingEnabled;
                 attackJob.canBashFences = true;
                 attackJob.attackDoorIfTargetLost = TheMarkedMenSettings.DoorTargetingEnabled;
@@ -537,7 +537,7 @@ namespace TheMarkedMen
 
                     job.expiryInterval = TacticalJobExpiryTicks;
                     job.checkOverrideOnExpire = true;
-                    job.killIncappedTarget = true; 
+                    job.killIncappedTarget = !(target is Pawn attackPawnTarget && TheMarkedMenRjwCompatibility.ShouldKeepIncapacitatedTargetForIntercourse(pawn, attackPawnTarget)); 
                     job.canBashDoors = TheMarkedMenSettings.DoorTargetingEnabled;
                     job.canBashFences = true;
                     job.attackDoorIfTargetLost = TheMarkedMenSettings.DoorTargetingEnabled;
@@ -1778,7 +1778,8 @@ namespace TheMarkedMen
                 && Faction.OfPlayer != null
                 && pawn.Faction.HostileTo(Faction.OfPlayer)
                 && CrossedUtility.IsInfectedPawn(pawn)
-                && TheMarkedMenSettings.TacticalRetargetingEnabled;
+                && TheMarkedMenSettings.TacticalRetargetingEnabled
+                && !TheMarkedMenRjwCompatibility.ShouldPreserveCurrentRjwJob(pawn);
         }
 
         private static bool IsAttackJob(JobDef jobDef)
