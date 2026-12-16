@@ -1814,8 +1814,28 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 			}
 
 			hediff.Severity = Mathf.Max(hediff.Severity, 0.15f);
+
+
+
+			if (!IsCrossedFactionPawn(pawn))
+			{
+				Faction crossed = Component?.EnsureCrossedFaction();
+				if (crossed != null && pawn.Faction != crossed)
+				{
+					pawn.SetFaction(crossed, null);
+				}
+			}
+
 			EnsureFearlessCrossedState(pawn);
 			ApplyInfectedTattoo(pawn);
+			ApplyClassHediffs(pawn);
+
+
+			EnsureInfectedHasValidLord(pawn);
+
+
+			pawn.mindState?.mentalStateHandler?.Reset();
+			CrossedTacticalAI.TryAttackNearestNonInfectedPawn(pawn, true, allowRjwJob: false);
 		}
 
 		public static bool CanSafelyProcessInfectedState(Pawn pawn)
