@@ -480,7 +480,7 @@
     </backstoryFilters>
     <allowedArrivalTemperatureRange>-80~80</allowedArrivalTemperatureRange>
     <basicMemberKind>CA_CrossedCivilian</basicMemberKind>
-    <raidLootMaker>CA_CrossedRaidLootMaker</raidLootMaker
+    <raidLootMaker>CA_CrossedRaidLootMaker</raidLootMaker>
     <raidCommonalityFromPointsCurve>
       <points>
         <li>(0, 0.2)</li>

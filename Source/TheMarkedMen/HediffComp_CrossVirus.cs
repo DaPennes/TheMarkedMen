@@ -189,9 +189,8 @@ namespace TheMarkedMen
             if (!incubationResolved && elapsed >= symptomOnsetTicks)
             {
                 incubationResolved = true;
-                float immunityChance = Mathf.Clamp01(TheMarkedMenMod.Settings?.immunitySurvivalChance ?? Props.immunityChance);
-                immunityChance = AdjustedIncubationSurvivalChance(immunityChance);
-                if (Rand.Chance(immunityChance))
+                float baseImmunityChance = TheMarkedMenMod.Settings?.immunitySurvivalChance ?? Props.immunityChance;
+                if (Mathf.Clamp01(baseImmunityChance) > 0f && Rand.Chance(AdjustedIncubationSurvivalChance(baseImmunityChance)))
                 {
                     CrossedUtility.GrantCrossVirusImmunity(pawn);
                     CrossedUtility.Component?.NotifyIncubationSurvived(pawn);

@@ -46,16 +46,16 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
     public sealed class TheMarkedMenSettings : ModSettings
     {
-        private const int CurrentSettingsVersion = 21;
+        private const int CurrentSettingsVersion = 22;
         public const float InfectionTransmissionChance = 0.45f;
         public const float DefaultMarkedRaidFrequencyMultiplier = 1f;
         public const float MinMarkedRaidFrequencyMultiplier = 0f;
         public const float MaxMarkedRaidFrequencyMultiplier = 5f;
         public const float DefaultRaidEscalationPerRaid = 0.05f;
         public const float DefaultRaidEscalationMaxBonus = 2f;
-        public const float DefaultImmunitySurvivalChance = 0.05f;
-        public const float DefaultTerminalTransformationWeight = 0.75f;
-        public const float DefaultTerminalDeathWeight = 0.20f;
+        public const float DefaultImmunitySurvivalChance = 0f;
+        public const float DefaultTerminalTransformationWeight = 99f;
+        public const float DefaultTerminalDeathWeight = 1f;
         public const float DefaultTerminalTransformationChance = DefaultTerminalTransformationWeight / (DefaultTerminalTransformationWeight + DefaultTerminalDeathWeight);
         private const float LegacyDefaultImmunitySurvivalChance = 0.02f;
         private const float LegacyDefaultTerminalTransformationWeight = 0.55f;
@@ -981,6 +981,13 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     }
                 }
 
+                if (loadedSettingsVersion < 22)
+                {
+                    immunitySurvivalChance = DefaultImmunitySurvivalChance;
+                    terminalTransformationWeight = DefaultTerminalTransformationWeight;
+                    terminalDeathWeight = DefaultTerminalDeathWeight;
+                }
+
                 settingsVersion = CurrentSettingsVersion;
             }
 
@@ -1132,8 +1139,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawFloat(listing, "MarkedMen_Settings_infectionProgressionSpeedMultiplier".Translate(), ref infectionProgressionSpeedMultiplier, 0.05f, 10f, "infectionProgressionSpeedMultiplier", "MarkedMen_Settings_infectionProgressionSpeedMultiplierDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_incubationDurationMultiplier".Translate(), ref incubationDurationMultiplier, 0.05f, 10f, "incubationDurationMultiplier", "MarkedMen_Settings_incubationDurationMultiplierDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_immunitySurvivalChance".Translate(), ref immunitySurvivalChance, 0f, 1f, "immunitySurvivalChance", "MarkedMen_Settings_immunitySurvivalChanceDesc".Translate());
-            DrawFloat(listing, "MarkedMen_Settings_terminalTransformationWeight".Translate(), ref terminalTransformationWeight, 0f, 10f, "terminalTransformationWeight", "MarkedMen_Settings_terminalTransformationWeightDesc".Translate());
-            DrawFloat(listing, "MarkedMen_Settings_terminalDeathWeight".Translate(), ref terminalDeathWeight, 0f, 10f, "terminalDeathWeight", "MarkedMen_Settings_terminalDeathWeightDesc".Translate());
+            DrawFloat(listing, "MarkedMen_Settings_terminalTransformationWeight".Translate(), ref terminalTransformationWeight, 0f, 100f, "terminalTransformationWeight", "MarkedMen_Settings_terminalTransformationWeightDesc".Translate());
+            DrawFloat(listing, "MarkedMen_Settings_terminalDeathWeight".Translate(), ref terminalDeathWeight, 0f, 100f, "terminalDeathWeight", "MarkedMen_Settings_terminalDeathWeightDesc".Translate());
             DrawHelp(listing, "MarkedMen_Settings_TerminalOutcome".Translate(PercentText(CurrentTerminalTransformationChance(null)), PercentText(1f - CurrentTerminalTransformationChance(null))));
             DrawFloat(listing, "MarkedMen_Settings_reanimationChance".Translate(), ref reanimationChance, 0f, 1f, "reanimationChance", "MarkedMen_Settings_reanimationChanceDesc".Translate());
             DrawInt(listing, "MarkedMen_Settings_reanimationDelayTicks".Translate(), ref reanimationDelayTicks, 60, GenDate.TicksPerDay * 30, "reanimationDelayTicks", "MarkedMen_Settings_reanimationDelayTicksDesc".Translate());
@@ -1870,8 +1877,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             infectionProgressionSpeedMultiplier = Mathf.Clamp(infectionProgressionSpeedMultiplier, 0.05f, 10f);
             incubationDurationMultiplier = Mathf.Clamp(incubationDurationMultiplier, 0.05f, 10f);
             immunitySurvivalChance = Mathf.Clamp01(immunitySurvivalChance);
-            terminalTransformationWeight = Mathf.Clamp(terminalTransformationWeight, 0f, 10f);
-            terminalDeathWeight = Mathf.Clamp(terminalDeathWeight, 0f, 10f);
+            terminalTransformationWeight = Mathf.Clamp(terminalTransformationWeight, 0f, 100f);
+            terminalDeathWeight = Mathf.Clamp(terminalDeathWeight, 0f, 100f);
             reanimationChance = Mathf.Clamp01(reanimationChance);
             reanimationDelayTicks = Mathf.Clamp(reanimationDelayTicks, 60, GenDate.TicksPerDay * 30);
             starterLineageBreakthroughChance = Mathf.Clamp01(starterLineageBreakthroughChance);
@@ -2039,9 +2046,6 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             markedMenGuaranteedInfection = true;
             closeContactExposureChance = 0.2f;
             infectionProgressionSpeedMultiplier = 0.55f;
-            immunitySurvivalChance = 0.08f;
-            terminalTransformationWeight = 0.35f;
-            terminalDeathWeight = 0.65f;
             reanimationChance = 0.35f;
             minimumHordeSize = 2;
             maximumHordeSize = 6;
@@ -2146,9 +2150,6 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             markedMenGuaranteedInfection = true;
             closeContactExposureChance = 0.65f;
             infectionProgressionSpeedMultiplier = 1.5f;
-            immunitySurvivalChance = 0.01f;
-            terminalTransformationWeight = 0.75f;
-            terminalDeathWeight = 0.25f;
             reanimationChance = 1f;
             reanimationDelayTicks = 600;
             starterLineageBreakthroughChance = 0.08f;
@@ -2215,9 +2216,6 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             maxAllowedRaidVehicles = 5;
             closeContactExposureChance = 0.9f;
             infectionProgressionSpeedMultiplier = 2.2f;
-            immunitySurvivalChance = 0.005f;
-            terminalTransformationWeight = 0.9f;
-            terminalDeathWeight = 0.1f;
             reanimationChance = 1f;
             reanimationDelayTicks = 300;
             starterLineageBreakthroughChance = 0.12f;

@@ -107,8 +107,8 @@
         <rareTransformationMinTicks>3000</rareTransformationMinTicks>
         <rareTransformationMaxTicks>6000</rareTransformationMaxTicks>
         <symptomOnsetFraction>0.15</symptomOnsetFraction>
-        <immunityChance>0.05</immunityChance>
-        <terminalTransformationChance>0.85</terminalTransformationChance>
+        <immunityChance>0</immunityChance>
+        <terminalTransformationChance>0.99</terminalTransformationChance>
         <transformedSeverity>1</transformedSeverity>
       </li>
       <li Class="HediffCompProperties_TendDuration">
