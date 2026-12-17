@@ -33,10 +33,12 @@ namespace TheMarkedMen
         private bool transformed;
         private bool incubationResolved;
         private bool incubationDelayPassed;
+        private bool transformationTriggered;
         private int infectionTick = -1;
         private int transformationTicks = -1;
         private int symptomOnsetTicks = -1;
         private int incubationDelayTicks = -1;
+        private int transformationDueTick = -1;
         private int nextProgressTick;
         private int terminalOutcome = TerminalOutcomeUnset;
         private Pawn originalInfector;
@@ -45,6 +47,7 @@ namespace TheMarkedMen
         private float progressionDelayFactor = 1f;
 
         public bool IncubationDelayPassed => incubationDelayPassed;
+        public bool TransformationTriggered => transformationTriggered;
 
         private HediffCompProperties_CrossVirus Props => (HediffCompProperties_CrossVirus)props;
 
@@ -88,10 +91,12 @@ namespace TheMarkedMen
             Scribe_Values.Look(ref transformed, "transformed", false);
             Scribe_Values.Look(ref incubationResolved, "incubationResolved", false);
             Scribe_Values.Look(ref incubationDelayPassed, "incubationDelayPassed", false);
+            Scribe_Values.Look(ref transformationTriggered, "transformationTriggered", false);
             Scribe_Values.Look(ref infectionTick, "infectionTick", -1);
             Scribe_Values.Look(ref transformationTicks, "transformationTicks", -1);
             Scribe_Values.Look(ref symptomOnsetTicks, "symptomOnsetTicks", -1);
             Scribe_Values.Look(ref incubationDelayTicks, "incubationDelayTicks", -1);
+            Scribe_Values.Look(ref transformationDueTick, "transformationDueTick", -1);
             Scribe_Values.Look(ref nextProgressTick, "nextProgressTick", 0);
             Scribe_Values.Look(ref terminalOutcome, "terminalOutcome", TerminalOutcomeUnset);
             Scribe_Values.Look(ref apparelResistanceAtExposure, "apparelResistanceAtExposure", 0f);
@@ -130,8 +135,7 @@ namespace TheMarkedMen
             }
 
             EnsureProgressionTimers(infectionTick);
-            CrossedUtility.EnsureInfectedState(pawn);
-        }
+                    }
 
         public override void CompPostPostRemoved()
         {
@@ -179,9 +183,10 @@ namespace TheMarkedMen
                 }
             }
 
-            if (incubationDelayPassed)
+            if (!transformationTriggered && transformationDueTick > 0 && ticks >= transformationDueTick)
             {
-                CrossedUtility.EnsureInfectedState(pawn);
+                transformationTriggered = true;
+                TriggerTransformation(pawn);
             }
 
 
@@ -192,12 +197,6 @@ namespace TheMarkedMen
 
             if (transformed)
             {
-                return;
-            }
-
-            if (parent.Severity >= Props.transformedSeverity)
-            {
-                ResolveTerminalOutcome(pawn);
                 return;
             }
 
@@ -222,9 +221,9 @@ namespace TheMarkedMen
                 CrossedUtility.Component?.NotifyDiseaseActivated(pawn);
             }
 
-            if (parent.Severity >= Props.transformedSeverity || elapsed >= transformationTicks)
+            if (parent.Severity >= Props.transformedSeverity)
             {
-                ResolveTerminalOutcome(pawn);
+                ResolveTerminalOutcomeDeathOnly(pawn);
             }
         }
 
@@ -246,8 +245,15 @@ namespace TheMarkedMen
 
             if (incubationDelayTicks <= 0)
             {
-                // 420-960 ticks = 7-16 seconds incubation delay before behavior switches
                 incubationDelayTicks = Rand.RangeInclusive(420, 960);
+            }
+
+            if (transformationDueTick <= 0)
+            {
+                int minDelay = TheMarkedMenSettings.TransformationDelayMinTicks;
+                int maxDelay = TheMarkedMenSettings.TransformationDelayMaxTicks;
+                if (minDelay > maxDelay) minDelay = maxDelay;
+                transformationDueTick = infectionTick + Rand.RangeInclusive(minDelay, maxDelay);
             }
 
             if (symptomOnsetTicks <= 0 || symptomOnsetTicks > transformationTicks)
@@ -264,32 +270,48 @@ namespace TheMarkedMen
             }
         }
 
-        private int RandomTransformationTicks()
+        private void TriggerTransformation(Pawn pawn)
         {
-            bool rareSlowCase = Rand.Chance(Mathf.Clamp01(Props.rareSlowProgressionChance));
-            int min = rareSlowCase ? Props.rareTransformationMinTicks : Props.commonTransformationMinTicks;
-            int max = rareSlowCase ? Props.rareTransformationMaxTicks : Props.commonTransformationMaxTicks;
-
-            if (min <= 0 && max <= 0)
+            if (pawn == null || pawn.Dead || transformed)
             {
-                min = Props.incubationTicks;
-                max = Props.incubationTicks;
+                return;
             }
 
-            min = Mathf.Max(1, min);
-            max = Mathf.Max(min, max);
-            return Mathf.Max(1, Mathf.RoundToInt(TheMarkedMenSettings.AdjustInfectionTicks(Rand.RangeInclusive(min, max)) * CurrentProgressionDelayFactor()));
+            transformed = true;
+            CrossedUtility.TransformPawnNoKindChange(pawn, false, originalInfector);
+        }
+
+        private void ResolveTerminalOutcomeDeathOnly(Pawn pawn)
+        {
+            if (pawn == null || pawn.Dead || transformed)
+            {
+                return;
+            }
+
+            transformed = true;
+            parent.Severity = Props.transformedSeverity;
+            if (terminalOutcome == TerminalOutcomeDeath)
+            {
+                CrossedUtility.ApplyInfectedTattoo(pawn);
+                CrossedUtility.MarkDiedFromMarkedVirus(pawn);
+                CrossedUtility.Component?.NotifyVirusDeath(pawn);
+                DamageInfo? dinfo = null;
+                pawn.Kill(dinfo, parent);
+            }
+        }
+
+        private int RandomTransformationTicks()
+        {
+            int maxDelay = TheMarkedMenSettings.TransformationDelayMaxTicks;
+            if (maxDelay <= 0) maxDelay = 12000;
+            return maxDelay * 10;
         }
 
         private int MaxConfiguredTransformationTicks()
         {
-            int max = Mathf.Max(Props.commonTransformationMaxTicks, Props.rareTransformationMaxTicks);
-            if (max <= 0)
-            {
-                max = Props.incubationTicks;
-            }
-
-            return Mathf.Max(1, Mathf.RoundToInt(TheMarkedMenSettings.AdjustInfectionTicks(Mathf.Max(1, max)) * CurrentProgressionDelayFactor()));
+            int maxDelay = TheMarkedMenSettings.TransformationDelayMaxTicks;
+            if (maxDelay <= 0) maxDelay = 12000;
+            return maxDelay * 10;
         }
 
         private void ApplyProgressionDelayIncrease(float oldDelayFactor, float newDelayFactor)
@@ -366,10 +388,7 @@ namespace TheMarkedMen
                 CrossedUtility.Component?.NotifyVirusDeath(pawn);
                 DamageInfo? dinfo = null;
                 pawn.Kill(dinfo, parent);
-                return;
             }
-
-            CrossedUtility.TransformPawnNoKindChange(pawn, false, originalInfector);
         }
     }
 }

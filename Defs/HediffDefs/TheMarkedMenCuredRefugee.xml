@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- Hediff for tracking that a pawn is a cured refugee -->
   <HediffDef>
     <defName>TheMarkedMen_CuredRefugee</defName>
     <label>cured refugee</label>
@@ -14,7 +13,6 @@
     </stages>
   </HediffDef>
 
-  <!-- Thought for being accepted as a refugee -->
   <ThoughtDef>
     <defName>TheMarkedMen_RefugeeAccepted</defName>
     <label>accepted as refugee</label>
@@ -31,8 +29,6 @@
     <stackedEffectMultiplier>0.25</stackedEffectMultiplier>
     <stackLimit>5</stackLimit>
   </ThoughtDef>
-
-  <!-- Thought for being rejected as a refugee -->
   <ThoughtDef>
     <defName>TheMarkedMen_RefugeeRejected</defName>
     <label>rejected as refugee</label>
@@ -49,8 +45,6 @@
     <stackedEffectMultiplier>0.1</stackedEffectMultiplier>
     <stackLimit>1</stackLimit>
   </ThoughtDef>
-
-  <!-- Trait bonus for cured refugee acceptance - shows they're humble and grateful -->
   <TraitDef>
     <defName>TheMarkedMen_SecondChance</defName>
     <label>second chance</label>

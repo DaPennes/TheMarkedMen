@@ -47,7 +47,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
     public sealed class TheMarkedMenSettings : ModSettings
     {
-        private const int CurrentSettingsVersion = 23;
+        private const int CurrentSettingsVersion = 24;
         public const float InfectionTransmissionChance = 0.45f;
         public const float DefaultMarkedRaidFrequencyMultiplier = 1f;
         public const float MinMarkedRaidFrequencyMultiplier = 0f;
@@ -219,6 +219,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
         public float infectionProgressionSpeedMultiplier = 1f;
         public float incubationDurationMultiplier = 1f;
         public float immunitySurvivalChance = DefaultImmunitySurvivalChance;
+        public int transformationDelayMinTicks = 600;
+        public int transformationDelayMaxTicks = 7200;
         public float terminalTransformationWeight = DefaultTerminalTransformationWeight;
         public float terminalDeathWeight = DefaultTerminalDeathWeight;
         public float reanimationChance = 1f;
@@ -552,6 +554,10 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
 
         public static int ReanimationDelayTicks => Mathf.Clamp(TheMarkedMenMod.Settings?.reanimationDelayTicks ?? 900, 60, GenDate.TicksPerDay * 30);
 
+        public static int TransformationDelayMinTicks => Mathf.Clamp(TheMarkedMenMod.Settings?.transformationDelayMinTicks ?? 600, 60, 7200);
+
+        public static int TransformationDelayMaxTicks => Mathf.Clamp(TheMarkedMenMod.Settings?.transformationDelayMaxTicks ?? 7200, 60, 7200);
+
         public static int ReanimationProcessIntervalTicks => Mathf.Clamp(TheMarkedMenMod.Settings?.reanimationProcessIntervalTicks ?? 2500, 60, GenDate.TicksPerDay);
 
         public static int MaxPendingReanimationsPerTick => Mathf.Clamp(TheMarkedMenMod.Settings?.maxPendingReanimationsPerTick ?? 24, 1, 500);
@@ -714,6 +720,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             Scribe_Values.Look(ref rangedInfectionChance, "rangedInfectionChance", InfectionTransmissionChance);
             Scribe_Values.Look(ref infectionProgressionSpeedMultiplier, "infectionProgressionSpeedMultiplier", 1f);
             Scribe_Values.Look(ref incubationDurationMultiplier, "incubationDurationMultiplier", 1f);
+            Scribe_Values.Look(ref transformationDelayMinTicks, "transformationDelayMinTicks", 600);
+            Scribe_Values.Look(ref transformationDelayMaxTicks, "transformationDelayMaxTicks", 3600);
             Scribe_Values.Look(ref caravanAmbushTimerVisible, "caravanAmbushTimerVisible", true);
             Scribe_Values.Look(ref caravanAmbushTelegraphDays, "caravanAmbushTelegraphDays", 2f);
             Scribe_Values.Look(ref caravanAmbushPrepTimeInHours, "caravanAmbushPrepTimeInHours", 8f);
@@ -864,6 +872,12 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     markedGriefEnabled = true;
                     corpseDefilementEnabled = true;
                 }
+
+                if (loadedSettingsVersion < 24)
+                {
+                    transformationDelayMinTicks = 600;
+                    transformationDelayMaxTicks = 7200;
+                }
                 {
                     scheduledWarbandsEnabled = true;
                     scheduledHordesEnabled = true;
@@ -887,6 +901,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
                     closeContactExposureChance = InfectionTransmissionChance;
                     infectionProgressionSpeedMultiplier = 1f;
                     incubationDurationMultiplier = 1f;
+                    transformationDelayMinTicks = 600;
+                    transformationDelayMaxTicks = 7200;
                     immunitySurvivalChance = DefaultImmunitySurvivalChance;
                     terminalTransformationWeight = DefaultTerminalTransformationWeight;
                     terminalDeathWeight = DefaultTerminalDeathWeight;
@@ -1155,6 +1171,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             DrawFloat(listing, "MarkedMen_Settings_closeContactExposureChance".Translate(), ref closeContactExposureChance, 0f, 1f, "closeContactExposureChance", "MarkedMen_Settings_closeContactExposureChanceDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_infectionProgressionSpeedMultiplier".Translate(), ref infectionProgressionSpeedMultiplier, 0.05f, 10f, "infectionProgressionSpeedMultiplier", "MarkedMen_Settings_infectionProgressionSpeedMultiplierDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_incubationDurationMultiplier".Translate(), ref incubationDurationMultiplier, 0.05f, 10f, "incubationDurationMultiplier", "MarkedMen_Settings_incubationDurationMultiplierDesc".Translate());
+            DrawInt(listing, "MarkedMen_Settings_transformationDelayMinTicks".Translate(), ref transformationDelayMinTicks, 60, 7200, "transformationDelayMinTicks", "MarkedMen_Settings_transformationDelayMinTicksDesc".Translate());
+            DrawInt(listing, "MarkedMen_Settings_transformationDelayMaxTicks".Translate(), ref transformationDelayMaxTicks, 60, 7200, "transformationDelayMaxTicks", "MarkedMen_Settings_transformationDelayMaxTicksDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_immunitySurvivalChance".Translate(), ref immunitySurvivalChance, 0f, 1f, "immunitySurvivalChance", "MarkedMen_Settings_immunitySurvivalChanceDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_terminalTransformationWeight".Translate(), ref terminalTransformationWeight, 0f, 100f, "terminalTransformationWeight", "MarkedMen_Settings_terminalTransformationWeightDesc".Translate());
             DrawFloat(listing, "MarkedMen_Settings_terminalDeathWeight".Translate(), ref terminalDeathWeight, 0f, 100f, "terminalDeathWeight", "MarkedMen_Settings_terminalDeathWeightDesc".Translate());
@@ -1904,6 +1922,12 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             rangedInfectionChance = Mathf.Clamp01(rangedInfectionChance);
             infectionProgressionSpeedMultiplier = Mathf.Clamp(infectionProgressionSpeedMultiplier, 0.05f, 10f);
             incubationDurationMultiplier = Mathf.Clamp(incubationDurationMultiplier, 0.05f, 10f);
+            transformationDelayMinTicks = Mathf.Clamp(transformationDelayMinTicks, 60, 7200);
+            transformationDelayMaxTicks = Mathf.Clamp(transformationDelayMaxTicks, 60, 7200);
+            if (transformationDelayMinTicks > transformationDelayMaxTicks)
+            {
+                transformationDelayMinTicks = transformationDelayMaxTicks;
+            }
             immunitySurvivalChance = Mathf.Clamp01(immunitySurvivalChance);
             terminalTransformationWeight = Mathf.Clamp(terminalTransformationWeight, 0f, 100f);
             terminalDeathWeight = Mathf.Clamp(terminalDeathWeight, 0f, 100f);

@@ -1,11 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <Defs>
-  <!-- ============================================================
-       Restraint Post Buildings for The Marked Men mod
-       Placeable posts used to restrain infected pawns / colonists.
-       Each post binds one pawn at a time; see Comp_RestraintPost.
-       ============================================================ -->
-
   <ThingDef ParentName="BuildingBase">
     <defName>TheMarkedMen_Crucifix</defName>
     <label>crucifix</label>

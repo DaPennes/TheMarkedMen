@@ -736,7 +736,7 @@ namespace TheMarkedMen
 			if (newlyInfected)
 			{
 				existing = pawn.health.AddHediff(virus);
-				existing.SetVisible(); 
+				existing.SetVisible();
 				existing.Severity = Mathf.Max(existing.Severity, initialSeverity);
 			}
 			else
@@ -747,7 +747,6 @@ namespace TheMarkedMen
 			HediffComp_CrossVirus comp = existing.TryGetComp<HediffComp_CrossVirus>();
 			comp?.NotifyInfector(infector);
 			comp?.NotifyExposureProtection(exposureProtection.resistance, exposureProtection.sealedAgainstMarkedVirus);
-			EnsureInfectedState(pawn);
 			if (newlyInfected)
 			{
 				Component?.NotifyExposure(pawn, source);
@@ -1815,9 +1814,15 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 
 			hediff.Severity = Mathf.Max(hediff.Severity, 0.15f);
 
+            HediffComp_CrossVirus comp = hediff.TryGetComp<HediffComp_CrossVirus>();
+            if (comp != null && !comp.TransformationTriggered)
+            {
+                ApplyInfectedTattoo(pawn);
+                EnsureFearlessCrossedState(pawn);
+                return;
+            }
 
-
-			if (!IsCrossedFactionPawn(pawn))
+            if (!IsCrossedFactionPawn(pawn))
 			{
 				Faction crossed = Component?.EnsureCrossedFaction();
 				if (crossed != null && pawn.Faction != crossed)
@@ -2059,5 +2064,6 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 		}
 	}
 }
+
 
 
