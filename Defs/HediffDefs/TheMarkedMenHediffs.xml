@@ -102,9 +102,6 @@
         <terminalTransformationChance>0.99</terminalTransformationChance>
         <transformedSeverity>1</transformedSeverity>
       </li>
-      <li Class="HediffCompProperties_TendDuration">
-        <baseTendDurationHours>18</baseTendDurationHours>
-      </li>
     </comps>
   </HediffDef>
 
