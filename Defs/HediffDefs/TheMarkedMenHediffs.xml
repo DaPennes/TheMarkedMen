@@ -91,12 +91,12 @@
     </stages>
     <comps>
       <li Class="TheMarkedMen.HediffCompProperties_CrossVirus">
-        <incubationTicks>600</incubationTicks>
-        <commonTransformationMinTicks>600</commonTransformationMinTicks>
-        <commonTransformationMaxTicks>1800</commonTransformationMaxTicks>
+        <incubationTicks>300</incubationTicks>
+        <commonTransformationMinTicks>300</commonTransformationMinTicks>
+        <commonTransformationMaxTicks>900</commonTransformationMaxTicks>
         <rareSlowProgressionChance>0.02</rareSlowProgressionChance>
-        <rareTransformationMinTicks>3000</rareTransformationMinTicks>
-        <rareTransformationMaxTicks>6000</rareTransformationMaxTicks>
+        <rareTransformationMinTicks>1800</rareTransformationMinTicks>
+        <rareTransformationMaxTicks>3600</rareTransformationMaxTicks>
         <symptomOnsetFraction>0.15</symptomOnsetFraction>
         <immunityChance>0</immunityChance>
         <terminalTransformationChance>0.99</terminalTransformationChance>
