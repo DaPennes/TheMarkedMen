@@ -248,7 +248,7 @@ namespace TheMarkedMen
                 incubationDelayTicks = Rand.RangeInclusive(420, 960);
             }
 
-            if (transformationDueTick <= 0 || transformationDueTick <= ticks)
+            if (transformationDueTick <= 0)
             {
                 int minDelay = TheMarkedMenSettings.TransformationDelayMinTicks;
                 int maxDelay = TheMarkedMenSettings.TransformationDelayMaxTicks;
