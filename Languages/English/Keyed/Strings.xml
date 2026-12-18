@@ -245,7 +245,7 @@
   <MarkedMen_Settings_transformationDelayMinTicks>Min transformation delay (ticks)</MarkedMen_Settings_transformationDelayMinTicks>
   <MarkedMen_Settings_transformationDelayMinTicksDesc>Minimum delay before a newly infected pawn transforms into a Marked Man. 60,000 ticks equals one in-game day. Default 600 (10 seconds).</MarkedMen_Settings_transformationDelayMinTicksDesc>
   <MarkedMen_Settings_transformationDelayMaxTicks>Max transformation delay (ticks)</MarkedMen_Settings_transformationDelayMaxTicks>
-  <MarkedMen_Settings_transformationDelayMaxTicksDesc>Maximum delay before a newly infected pawn transforms into a Marked Man. 60,000 ticks equals one in-game day. Default 7200 (120 seconds).</MarkedMen_Settings_transformationDelayMaxTicksDesc>
+  <MarkedMen_Settings_transformationDelayMaxTicksDesc>Maximum delay before a newly infected pawn transforms into a Marked Man. 60,000 ticks equals one in-game day. Default 3600 (60 seconds).</MarkedMen_Settings_transformationDelayMaxTicksDesc>
   <MarkedMen_Settings_immunitySurvivalChance>Immune survivor chance</MarkedMen_Settings_immunitySurvivalChance>
   <MarkedMen_Settings_immunitySurvivalChanceDesc>Chance that a terminal infection ends in lasting immunity instead of transformation or viral death.</MarkedMen_Settings_immunitySurvivalChanceDesc>
   <MarkedMen_Settings_terminalTransformationWeight>Terminal transformation weight</MarkedMen_Settings_terminalTransformationWeight>
