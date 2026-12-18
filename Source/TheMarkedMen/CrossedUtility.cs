@@ -59,8 +59,7 @@ namespace TheMarkedMen
 				return true;
 			}
 
-			FactionDef crossed = CADefOf.CrossedFaction;
-			return crossed != null && pawn.Faction?.def == crossed;
+			return CADefOf.IsMarkedFactionDef(pawn.Faction?.def);
 		}
 
 		
@@ -202,8 +201,7 @@ namespace TheMarkedMen
 				return true;
 			}
 
-			FactionDef crossed = CADefOf.CrossedFaction;
-			return crossed != null && pawn.Faction?.def == crossed;
+			return CADefOf.IsMarkedFactionDef(pawn.Faction?.def);
 		}
 
 		public static bool HasMarkedVirusHediff(Pawn pawn)
@@ -1219,7 +1217,7 @@ namespace TheMarkedMen
 			List<ThingWithComps> equipment = pawn.equipment?.AllEquipmentListForReading?.ToList() ?? new List<ThingWithComps>();
 
 			Component?.RecordCureOrigin(pawn);
-			Faction faction = Component?.EnsureCrossedFaction();
+			Faction faction = ResolveRecruitmentFaction(pawn, infector);
 			PawnKindDef kind = PickTransformationKind(pawn);
 			if (kind != null && pawn.kindDef != kind)
 			{
@@ -1706,7 +1704,7 @@ namespace TheMarkedMen
 		return;
 	}
 
-	Faction faction = Component?.EnsureCrossedFaction();
+	Faction faction = ResolveRecruitmentFaction(pawn, infector);
 	if (faction != null && pawn.Faction != faction)
 	{
 		pawn.SetFaction(faction, null);
@@ -1824,7 +1822,7 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 
             if (!IsCrossedFactionPawn(pawn))
 			{
-				Faction crossed = Component?.EnsureCrossedFaction();
+				Faction crossed = ResolveRecruitmentFaction(pawn);
 				if (crossed != null && pawn.Faction != crossed)
 				{
 					pawn.SetFaction(crossed, null);
@@ -1921,10 +1919,44 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 			}
 		}
 
-		private static bool IsCrossedFactionPawn(Pawn pawn)
+		public static Faction ResolveRecruitmentFaction(Pawn pawn, Pawn infector = null)
 		{
-			FactionDef crossed = CADefOf.CrossedFaction;
-			return pawn != null && crossed != null && pawn.Faction?.def == crossed;
+			if (infector != null && CADefOf.IsMarkedFactionDef(infector.Faction?.def))
+			{
+				return infector.Faction;
+			}
+
+			if (pawn != null && CADefOf.IsMarkedFactionDef(pawn.Faction?.def))
+			{
+				return pawn.Faction;
+			}
+
+			if (infector == null && pawn?.health?.hediffSet != null && CADefOf.CrossVirus != null)
+			{
+				Hediff virus = pawn.health.hediffSet.GetFirstHediffOfDef(CADefOf.CrossVirus);
+				if (virus != null)
+				{
+					return ResolveRecruitmentFaction(pawn, virus.TryGetComp<HediffComp_CrossVirus>()?.OriginalInfector);
+				}
+			}
+
+			return Component?.EnsureCrossedFaction();
+		}
+
+		public static bool IsBlockedMarkedTarget(Pawn target, Pawn searcher)
+		{
+			if (target == null || searcher == null || !IsFullyTurnedMarkedPawn(target))
+			{
+				return false;
+			}
+
+			Faction searcherFaction = searcher.Faction;
+			return searcherFaction == null || target.Faction == null || !searcherFaction.HostileTo(target.Faction);
+		}
+
+		public static bool IsCrossedFactionPawn(Pawn pawn)
+		{
+			return CADefOf.IsMarkedFactionDef(pawn?.Faction?.def);
 		}
 
 		public static void ApplyMarkedPanic(Map map, IntVec3 origin, float radius)
@@ -1990,55 +2022,46 @@ public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 		
 		public static void EnsureInfectedHasValidLord(Pawn pawn)
 		{
-			if (pawn == null || pawn.Dead || pawn.Faction == Faction.OfPlayer)
+			if (pawn == null || pawn.Dead || pawn.Faction == Faction.OfPlayer || pawn.Faction == null)
 				return;
 
-			
-			Faction crossed = Find.FactionManager.FirstFactionOfDef(CADefOf.CrossedFaction);
-			if (crossed == null)
-				crossed = Component?.EnsureCrossedFaction();
+			if (!CADefOf.IsMarkedFactionDef(pawn.Faction.def) || !pawn.Faction.HostileTo(Faction.OfPlayer))
+				return;
 
-			if (pawn.Faction != crossed && crossed != null)
-				pawn.SetFaction(crossed);
+			Faction crossed = pawn.Faction;
 
-			
 			Lord currentLord = pawn.GetLord();
 			if (currentLord != null && currentLord.faction == crossed)
-				return; 
+				return;
 
-			
 			Map map = pawn.Map;
-			if (map != null && crossed != null)
+			if (map == null)
+				return;
+
+			foreach (Lord lord in map.lordManager.lords)
 			{
-				foreach (Lord lord in map.lordManager.lords)
+				if (lord.faction == crossed &&
+					(lord.LordJob is LordJob_AssaultColony ||
+					 lord.LordJob is LordJob_Siege ||
+					 lord.LordJob is LordJob_CrossedAssault))
 				{
-					if (lord.faction == crossed &&
-						(lord.LordJob is LordJob_AssaultColony ||
-						 lord.LordJob is LordJob_Siege ||
-						 lord.LordJob is LordJob_CrossedAssault))
-					{
-						lord.AddPawn(pawn);
-						return;
-					}
+					lord.AddPawn(pawn);
+					return;
 				}
 			}
 
-			
-			if (map != null && crossed != null)
+			try
 			{
-				try
-				{
-					LordMaker.MakeNewLord(
-						crossed,
-						CrossedRaidTactics.CreateAssaultLordJob(crossed, 0f),
-						map,
-						new List<Pawn> { pawn }
-					);
-				}
-				catch (Exception ex)
-				{
-					Log.Warning($"[The Marked Men] Failed to assign Lord to infected pawn {pawn.LabelShort}: {ex.Message}");
-				}
+				LordMaker.MakeNewLord(
+					crossed,
+					CrossedRaidTactics.CreateAssaultLordJob(crossed, 0f),
+					map,
+					new List<Pawn> { pawn }
+				);
+			}
+			catch (Exception ex)
+			{
+				Log.Warning($"[The Marked Men] Failed to assign Lord to infected pawn {pawn.LabelShort}: {ex.Message}");
 			}
 		}
 

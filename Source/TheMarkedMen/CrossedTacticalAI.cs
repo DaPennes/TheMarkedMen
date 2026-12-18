@@ -176,7 +176,7 @@ namespace TheMarkedMen
                 return false;
             }
 
-            if (currentPawnTarget != null && CrossedUtility.IsFullyTurnedMarkedPawn(currentPawnTarget) && !IsAttackJob(currentJobDef))
+            if (currentPawnTarget != null && CrossedUtility.IsBlockedMarkedTarget(currentPawnTarget, pawn) && !IsAttackJob(currentJobDef))
             {
                 return TryRetargetAwayFromPawn(pawn, currentPawnTarget, true);
             }
@@ -339,7 +339,7 @@ namespace TheMarkedMen
 
         public static bool TryRetargetAwayFromPawn(Pawn pawn, Pawn invalidTarget, bool forceEndCurrentJob)
         {
-            if (!CanUseTacticalAI(pawn) || invalidTarget == null || !CrossedUtility.IsFullyTurnedMarkedPawn(invalidTarget))
+            if (!CanUseTacticalAI(pawn) || invalidTarget == null || !CrossedUtility.IsBlockedMarkedTarget(invalidTarget, pawn))
             {
                 return false;
             }
@@ -1456,7 +1456,7 @@ namespace TheMarkedMen
                 && searcher.HostileTo(target)
                 && target.RaceProps != null
                 && target.RaceProps.Humanlike
-                && !CrossedUtility.IsFullyTurnedMarkedPawn(target);
+                && !CrossedUtility.IsBlockedMarkedTarget(target, searcher);
         }
 
         private static float ScoreInfightingTarget(Pawn searcher, Pawn target)

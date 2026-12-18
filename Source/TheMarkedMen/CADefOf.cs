@@ -16,6 +16,9 @@ namespace TheMarkedMen
         private static HediffDef psychicAura;
         private static ThoughtDef crossedSocialTerror;
         private static FactionDef crossedFaction;
+        private static FactionDef butchersFaction;
+        private static FactionDef brotherhoodFaction;
+        private static FactionDef outcastFaction;
         private static InteractionDef crossedPredatoryTaunt;
         private static InteractionDef crossedFalseMercy;
         private static InteractionDef crossedPackLaughter;
@@ -164,6 +167,23 @@ namespace TheMarkedMen
 
         public static ThoughtDef CA_WitnessedCrossedTransformation => witnessedCrossedTransformation ?? (witnessedCrossedTransformation = DefDatabase<ThoughtDef>.GetNamedSilentFail("CA_WitnessedCrossedTransformation"));
         public static FactionDef CrossedFaction => crossedFaction ?? (crossedFaction = DefDatabase<FactionDef>.GetNamedSilentFail("CA_CrossedFaction"));
+        public static FactionDef ButchersFaction => butchersFaction ?? (butchersFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheButchersFaction"));
+        public static FactionDef BrotherhoodFaction => brotherhoodFaction ?? (brotherhoodFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheBrotherhoodFaction"));
+        public static FactionDef OutcastFaction => outcastFaction ?? (outcastFaction = DefDatabase<FactionDef>.GetNamedSilentFail("TheOutcastFaction"));
+
+        public static bool IsMarkedFactionDef(FactionDef def)
+        {
+            return def != null
+                && (def == CrossedFaction
+                    || def == ButchersFaction
+                    || def == BrotherhoodFaction
+                    || def == OutcastFaction);
+        }
+
+        public static bool IsHostileMarkedFactionDef(FactionDef def)
+        {
+            return def == CrossedFaction || def == ButchersFaction;
+        }
         public static InteractionDef CrossedPredatoryTaunt => crossedPredatoryTaunt ?? (crossedPredatoryTaunt = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedPredatoryTaunt"));
         public static InteractionDef CrossedFalseMercy => crossedFalseMercy ?? (crossedFalseMercy = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedFalseMercy"));
         public static InteractionDef CrossedPackLaughter => crossedPackLaughter ?? (crossedPackLaughter = DefDatabase<InteractionDef>.GetNamedSilentFail("CA_CrossedPackLaughter"));

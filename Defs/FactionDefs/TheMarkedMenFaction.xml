@@ -187,7 +187,7 @@
     <rescueesCanJoin>false</rescueesCanJoin>
     <listOrderPriority>-70</listOrderPriority>
     <settlementGenerationWeight>0.5</settlementGenerationWeight>
-    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <requiredCountAtGameStart>1</requiredCountAtGameStart>
     <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
     <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
     <configurationListOrderPriority>3</configurationListOrderPriority>
@@ -309,7 +309,7 @@
     <rescueesCanJoin>true</rescueesCanJoin>
     <listOrderPriority>20</listOrderPriority>
     <settlementGenerationWeight>1.5</settlementGenerationWeight>
-    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <requiredCountAtGameStart>1</requiredCountAtGameStart>
     <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
     <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
     <configurationListOrderPriority>4</configurationListOrderPriority>
@@ -432,7 +432,7 @@
     <rescueesCanJoin>true</rescueesCanJoin>
     <listOrderPriority>0</listOrderPriority>
     <settlementGenerationWeight>1</settlementGenerationWeight>
-    <requiredCountAtGameStart>0</requiredCountAtGameStart>
+    <requiredCountAtGameStart>1</requiredCountAtGameStart>
     <startingCountAtWorldCreation>1</startingCountAtWorldCreation>
     <maxConfigurableAtWorldCreation>1</maxConfigurableAtWorldCreation>
     <configurationListOrderPriority>4</configurationListOrderPriority>

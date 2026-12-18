@@ -59,8 +59,7 @@ namespace TheMarkedMen
             if (pawn == null || pawn.Dead || pawn.Destroyed || pawn.health?.hediffSet == null)
                 return false;
 
-            FactionDef crossedDef = CADefOf.CrossedFaction;
-            if (crossedDef != null && pawn.Faction != null && pawn.Faction.def == crossedDef)
+            if (CADefOf.IsMarkedFactionDef(pawn.Faction?.def))
                 return true;
 
             return HasHediff(pawn, CADefOf.CrossVirus)

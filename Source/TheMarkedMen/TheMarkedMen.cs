@@ -2480,6 +2480,8 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             base.StartedNewGame();
             EnsureCrossedFaction(false);
             EnsureCrossedWorldSettlement();
+            EnsureMarkedFactions();
+            EnsureMarkedFactionRelations();
             MarkedIdeologyUtility.NormalizeMarkedOneIdeology();
             raidScheduleActivated = false;
             raidScheduleVersion = RaidScheduleVersion;
@@ -2496,6 +2498,7 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             SaveCompatibility.OnGameInitialized();
             EnsureCrossedFaction(false);
             EnsureCrossedWorldSettlement();
+            EnsureMarkedFactions();
             MarkedIdeologyUtility.NormalizeMarkedOneIdeology();
             InitializeStarterLineageResistance();
             EnsureInfectedStateOnLoadedPawns();
@@ -3315,6 +3318,90 @@ public TheMarkedMenMod(ModContentPack content) : base(content)
             {
                 Log.Error("[The Marked Men] Failed to create Marked Men faction: " + ex);
                 return null;
+            }
+        }
+
+        private static void EnsureMarkedFactionExists(FactionDef factionDef)
+        {
+            if (factionDef == null || Find.FactionManager == null)
+            {
+                return;
+            }
+
+            if (Find.FactionManager.FirstFactionOfDef(factionDef) != null)
+            {
+                return;
+            }
+
+            try
+            {
+                FactionGenerator.CreateFactionAndAddToManager(factionDef);
+                Faction generated = Find.FactionManager.FirstFactionOfDef(factionDef);
+                if (generated != null && Find.World?.worldObjects != null && WorldObjectDefOf.Settlement != null
+                    && !HasCrossedSettlement(generated))
+                {
+                    PlanetTile tile = TileFinder.RandomSettlementTileFor(generated, true, null);
+                    if (!tile.Valid)
+                    {
+                        tile = TileFinder.RandomSettlementTileFor(generated, false, null);
+                    }
+
+                    if (tile.Valid)
+                    {
+                        Settlement settlement = WorldObjectMaker.MakeWorldObject(WorldObjectDefOf.Settlement) as Settlement;
+                        if (settlement != null)
+                        {
+                            settlement.SetFaction(generated);
+                            settlement.Tile = tile;
+                            if (generated.def?.settlementNameMaker != null)
+                            {
+                                settlement.Name = SettlementNameGenerator.GenerateSettlementName(settlement, generated.def.settlementNameMaker);
+                            }
+
+                            Find.World.worldObjects.Add(settlement);
+                        }
+                    }
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[The Marked Men] Failed to create faction " + factionDef.defName + ": " + ex.Message);
+            }
+        }
+
+        private static void EnsureMarkedFactions()
+        {
+            EnsureMarkedFactionExists(CADefOf.ButchersFaction);
+            EnsureMarkedFactionExists(CADefOf.BrotherhoodFaction);
+            EnsureMarkedFactionExists(CADefOf.OutcastFaction);
+        }
+
+        private static void EnsureMarkedFactionRelations()
+        {
+            Faction brotherhood = Find.FactionManager?.FirstFactionOfDef(CADefOf.BrotherhoodFaction);
+            if (brotherhood == null)
+            {
+                return;
+            }
+
+            try
+            {
+                if (Faction.OfPlayer != null && brotherhood != Faction.OfPlayer
+                    && brotherhood.RelationKindWith(Faction.OfPlayer) != FactionRelationKind.Ally)
+                {
+                    brotherhood.TryAffectGoodwillWith(Faction.OfPlayer, 100);
+                }
+
+                Faction outcast = Find.FactionManager?.FirstFactionOfDef(CADefOf.OutcastFaction);
+                if (outcast != null && brotherhood != outcast
+                    && brotherhood.RelationKindWith(outcast) != FactionRelationKind.Ally)
+                {
+                    brotherhood.TryAffectGoodwillWith(outcast, 100);
+                }
+            }
+            catch (Exception ex)
+            {
+                Log.Warning("[The Marked Men] Failed to apply Marked faction relations: " + ex.Message);
             }
         }
 

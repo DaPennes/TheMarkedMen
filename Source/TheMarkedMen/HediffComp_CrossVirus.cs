@@ -48,6 +48,7 @@ namespace TheMarkedMen
 
         public bool IncubationDelayPassed => incubationDelayPassed;
         public bool TransformationTriggered => transformationTriggered;
+        public Pawn OriginalInfector => originalInfector;
 
         private HediffCompProperties_CrossVirus Props => (HediffCompProperties_CrossVirus)props;
 
