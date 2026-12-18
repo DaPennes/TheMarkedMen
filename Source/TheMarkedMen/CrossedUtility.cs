@@ -1637,7 +1637,7 @@ namespace TheMarkedMen
 			}
 		}
 
-		public static void TransformPawnNoKindChange(Pawn pawn, bool suppressNotification = false, Pawn infector = null)
+				public static void TransformPawnNoKindChange(Pawn pawn, bool suppressNotification = false, Pawn infector = null)
 {
 	if (pawn == null || pawn.Dead || IsShambler(pawn))
 	{
@@ -1666,7 +1666,7 @@ namespace TheMarkedMen
 
 	Component?.RecordCureOrigin(pawn);
 
-	
+
 	HediffDef markedTurned = CADefOf.MarkedTurned;
 	if (markedTurned != null && !pawn.health.hediffSet.HasHediff(markedTurned))
 	{
@@ -1677,15 +1677,20 @@ namespace TheMarkedMen
 
 	if (ScenPart_MarkedMenPlayerState.IsActive)
 	{
-		pawn.SetFaction(scenarioPlayerFaction, null);
-		if (!pawn.health.hediffSet.HasHediff(temporaryAllyDef))
+		Faction recruitmentFaction = ResolveRecruitmentFaction(pawn, infector);
+		bool usePlayerFaction = recruitmentFaction == null || recruitmentFaction == Faction.OfPlayer || !CADefOf.IsMarkedFactionDef(recruitmentFaction.def);
+		Faction finalFaction = usePlayerFaction ? scenarioPlayerFaction : recruitmentFaction;
+		bool isTemporaryAlly = usePlayerFaction;
+
+		pawn.SetFaction(finalFaction, null);
+		if (isTemporaryAlly && !pawn.health.hediffSet.HasHediff(temporaryAllyDef))
 		{
 			pawn.health.AddHediff(temporaryAllyDef);
 		}
 
 		if (ModsConfig.IdeologyActive)
 		{
-			pawn.guest.SetGuestStatus(scenarioPlayerFaction, GuestStatus.Slave);
+			pawn.guest.SetGuestStatus(finalFaction, isTemporaryAlly ? GuestStatus.Slave : GuestStatus.Guest);
 		}
 		else
 		{
@@ -1727,7 +1732,6 @@ namespace TheMarkedMen
 		Component?.NotifyTransformation(pawn);
 	}
 }
-
 public static void RemoveMarkedVirusHediffFromFullyTurnedPawn(Pawn pawn)
 		{
 	HediffDef virus = IsCrossedFactionPawn(pawn) || IsMarkedTurnedPawn(pawn) ? CADefOf.CrossVirus : null;
