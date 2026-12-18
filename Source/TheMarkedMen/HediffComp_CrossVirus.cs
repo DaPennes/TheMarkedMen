@@ -248,12 +248,12 @@ namespace TheMarkedMen
                 incubationDelayTicks = Rand.RangeInclusive(420, 960);
             }
 
-            if (transformationDueTick <= 0)
+            if (transformationDueTick <= 0 || transformationDueTick <= ticks)
             {
                 int minDelay = TheMarkedMenSettings.TransformationDelayMinTicks;
                 int maxDelay = TheMarkedMenSettings.TransformationDelayMaxTicks;
                 if (minDelay > maxDelay) minDelay = maxDelay;
-                transformationDueTick = infectionTick + Rand.RangeInclusive(minDelay, maxDelay);
+                transformationDueTick = ticks + Rand.RangeInclusive(minDelay, maxDelay);
             }
 
             if (symptomOnsetTicks <= 0 || symptomOnsetTicks > transformationTicks)
