@@ -71,19 +71,7 @@ namespace TheMarkedMen
 
         public static AcceptanceReport CanCure(Pawn pawn)
         {
-            if (pawn == null || pawn.Dead || pawn.Destroyed)
-                return "TheMarkedMen_OperationInvalidTarget".Translate();
-
-            if (pawn.RaceProps == null || pawn.RaceProps.IsMechanoid || !pawn.RaceProps.IsFlesh)
-                return "TheMarkedMen_OperationInvalidTarget".Translate();
-
-            if (!IsInfected(pawn))
-                return "TheMarkedMen_OperationNotInfected".Translate();
-
-            if (HasPendingCure(pawn))
-                return "TheMarkedMen_CureAlreadyWorking".Translate();
-
-            return true;
+            return false;
         }
 
         public static bool HasPendingCure(Pawn pawn)

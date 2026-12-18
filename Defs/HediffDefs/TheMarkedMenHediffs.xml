@@ -8,7 +8,7 @@
     <initialSeverity>0.15</initialSeverity>
     <maxSeverity>1</maxSeverity>
     <lethalSeverity>1.5</lethalSeverity>
-    <tendable>true</tendable>
+    <tendable>false</tendable>
     <isBad>true</isBad>
     <makesSickThought>true</makesSickThought>
     <alwaysShowSeverity>true</alwaysShowSeverity>

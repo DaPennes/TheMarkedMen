@@ -16,34 +16,6 @@ namespace TheMarkedMen
     {
         public static void Postfix(Pawn __instance, ref IEnumerable<Gizmo> __result)
         {
-            if (__instance == null
-                || !__instance.IsColonistPlayerControlled
-                || __instance.Dead
-                || __instance.Downed
-                || __instance.InMentalState
-                || !__instance.Spawned)
-                return;
-
-            Thing cure = CureUtility.FindCureSyringeInInventory(__instance);
-            if (cure == null)
-                return;
-
-            List<Gizmo> gizmos = new List<Gizmo>();
-            if (__result != null)
-            {
-                foreach (Gizmo gizmo in __result)
-                    gizmos.Add(gizmo);
-            }
-
-            gizmos.Add(new Command_Action
-            {
-                defaultLabel = "TheMarkedMen_InjectCureChooseTarget".Translate(),
-                defaultDesc = "TheMarkedMen_InjectCureGizmoDesc".Translate(),
-                icon = ContentFinder<Texture2D>.Get("Item/Cure/Cure_Syringe", false),
-                action = delegate { CureUtility.BeginTargeting(__instance, cure); }
-            });
-
-            __result = gizmos;
         }
     }
 }
